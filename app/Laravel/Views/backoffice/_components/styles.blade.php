@@ -11,5 +11,8 @@ Tertiary - #C9B5E0
     integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 
 <style>
-
+    .container-fluid {
+        margin: 0%;
+        padding: 0%;
+    }
 </style>

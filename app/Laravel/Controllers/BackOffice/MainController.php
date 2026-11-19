@@ -6,10 +6,11 @@ use App\Laravel\Requests\PageRequest;
 
 class MainController extends Controller
 {
-    public function __construct() {}
-
-    public function index(PageRequest $request)
+    public function __construct()
     {
-        echo 1;
+        $this->data['page_title'] = 'Admin';
+        $this->data['website_name'] = 'The Blogs';
     }
+
+    public function index(PageRequest $request) {}
 }

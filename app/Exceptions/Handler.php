@@ -5,6 +5,7 @@ namespace App\Exceptions;
 use App\Laravel\Traits\ResponseGenerator;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -14,6 +15,10 @@ class Handler extends ExceptionHandler
     public static function registerInExceptions(Exceptions $exceptions): void
     {
         $exceptions->renderable(function (Throwable $exception, $request) {
+            if ($exception instanceof ValidationException) {
+                return null;
+            }
+
             $api_response = false;
             if (in_array(strtolower($request->segment(1)), ['api', 'wh']) == 'api' or $request->header('host') == env('API_URL', '')) {
                 $api_response = true;

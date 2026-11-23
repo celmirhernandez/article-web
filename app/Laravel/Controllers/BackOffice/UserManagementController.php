@@ -50,7 +50,7 @@ class UserManagementController extends Controller
 
         try {
             $user = new User;
-            $user->name = $validated['name'];
+            $user->name = strtoupper($validated['name']);
             $user->email = strtolower($validated['email']);
             $user->password = $validated['password'];
             $user->save();
@@ -91,6 +91,29 @@ class UserManagementController extends Controller
             session()->flash('notification-msg', 'Server Error. Try again later.');
 
             return redirect()->back()->withInput();
+        }
+    }
+
+    public function destroy($id)
+    {
+        if ($id === auth()->id()) {
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'Error. Cannot delete your own account');
+        }
+        $user = User::findOrFail($id);
+
+        try {
+            $user->delete();
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', "$user->get('username') was successfully deleted. ");
+
+            return redirect()->route('backoffice.users.index');
+        } catch (\Exception $e) {
+            dd($e->getMessage());
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'Server Error. Try again later.');
+
+            return redirect()->back();
         }
     }
 }

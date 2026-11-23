@@ -7,11 +7,16 @@
             <h2 class="h4 font-header fw-semibold mb-1">Administrators</h2>
             <p class="text-muted small mb-0">Manage the accounts that can access the backoffice.</p>
         </div>
-        <a href="{{ route('backoffice.admins.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
+        {{-- <a href="{{ route('backoffice.admins.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
             <i class="bi bi-plus-lg" aria-hidden="true"></i>
             <span>Add administrator</span>
-        </a>
+        </a> --}}
     </div>
+
+    @php
+        $currentAdminId = auth('admin')->id();
+        $admins = $records->getCollection()->reject(fn($record) => (int) $record->id === (int) $currentAdminId);
+    @endphp
 
     <div class="card border shadow-sm overflow-hidden">
         <div class="table-responsive">
@@ -26,7 +31,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($records as $record)
+                    @forelse ($admins as $record)
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center gap-2">
@@ -47,21 +52,36 @@
                                 @endif
                             </td>
                             <td class="text-end text-nowrap">
-                                <a href="{{ route('backoffice.admins.show', $record->id) }}"
-                                    class="btn btn-sm btn-outline-secondary"
-                                    aria-label="View {{ $record->name ?: $record->username }}">View</a>
-                                <a href="{{ route('backoffice.admins.edit', $record->id) }}"
-                                    class="btn btn-sm btn-outline-primary"
-                                    aria-label="Edit {{ $record->name ?: $record->username }}">Edit</a>
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a href="{{ route('backoffice.admins.show', $record->id) }}"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        aria-label="View {{ $record->name ?: $record->username }}">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a href="{{ route('backoffice.admins.edit', $record->id) }}"
+                                        class="btn btn-sm btn-outline-primary"
+                                        aria-label="Edit {{ $record->name ?: $record->username }}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    <form method="POST" action="{{ route('backoffice.admins.delete', $record->id) }}"
+                                        onsubmit="return confirm('Delete this administrator? This cannot be undone.');">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            aria-label="Delete {{ $record->name ?: $record->username }}">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="5" class="py-5 text-center">
                                 <i class="bi bi-person-lock fs-2 text-secondary d-block mb-2" aria-hidden="true"></i>
-                                <p class="fw-semibold mb-1">No administrators yet.</p>
+                                <p class="fw-semibold mb-1">No other administrators yet.</p>
                                 <p class="small text-muted mb-3">New accounts will appear here once they are created.</p>
-                                <a href="{{ route('backoffice.admins.create') }}" class="btn btn-sm btn-primary">Add administrator</a>
+                                <a href="{{ route('backoffice.admins.create') }}" class="btn btn-sm btn-primary">Add
+                                    administrator</a>
                             </td>
                         </tr>
                     @endforelse

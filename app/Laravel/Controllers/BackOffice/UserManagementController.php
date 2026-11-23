@@ -21,12 +21,12 @@ class UserManagementController extends Controller
         return view('backoffice.user-management.index', $this->data);
     }
 
-    public function create(PageRequest $request)
+    /* public function create(PageRequest $request)
     {
         $this->data['page_title'] = 'Create User';
 
         return view('backoffice.user-management.create', $this->data);
-    }
+    } */
 
     public function show(PageRequest $request, $id = null)
     {
@@ -44,7 +44,7 @@ class UserManagementController extends Controller
         return view('backoffice.user-management.edit', $this->data);
     }
 
-    public function store(UserCreateRequest $request)
+    /* public function store(UserCreateRequest $request)
     {
         $validated = $request->validated();
 
@@ -65,19 +65,17 @@ class UserManagementController extends Controller
 
             return redirect()->back()->withInput();
         }
-    }
+    } */
 
     public function update(UserUpdateRequest $request, $id = null)
     {
-        $validated = $request->validated();
-
         try {
             $user = User::findOrFail($id);
-            $user->name = $validated['name'];
-            $user->email = strtolower($validated['email']);
+            $user->name = $request->input('name');
+            $user->email = $request->input('email');
 
             if (filled($validated['password'] ?? null)) {
-                $user->password = $validated['password'];
+                $user->password = $request->input('password');
             }
 
             $user->save();
@@ -105,7 +103,7 @@ class UserManagementController extends Controller
         try {
             $user->delete();
             session()->flash('notification-status', 'success');
-            session()->flash('notification-msg', "$user->get('username') was successfully deleted. ");
+            session()->flash('notification-msg', "$user->username was successfully deleted. ");
 
             return redirect()->route('backoffice.users.index');
         } catch (\Exception $e) {

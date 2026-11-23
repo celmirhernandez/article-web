@@ -28,17 +28,17 @@ class MainController extends Controller
         return view('portal.profile', $this->data);
     }
 
-    public function updateProfile(PortalUpdateRequest $request)
+    public function update_profile(PortalUpdateRequest $request)
     {
-        $validated = $request->validated();
         $user = auth('web')->user();
         DB::beginTransaction();
         try {
-            $user->name = $validated['name'];
-            $user->email = $validated['email'];
+            $user->name = $request->input('name');
+            $user->email = $request->input('email');
+            /* dd($validated['current_password']); */
 
-            if (filled($validated['password'] ?? null)) {
-                $user->password = $validated['password'];
+            if (filled($request->input('password') ?? null)) {
+                $user->password = $request->input('password');
             }
 
             $user->save();
@@ -50,6 +50,7 @@ class MainController extends Controller
 
             return redirect()->route('portal.profile');
         } catch (\Exception $e) {
+            dd($e->getMessage());
             DB::rollBack();
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to update your profile. Please try again.');

@@ -30,7 +30,7 @@ class PortalUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($this->user()->getKey()),
             ],
-            'current_password' => 'required_with:password|current_password',
+            'current_password' => 'nullable',
             'password' => 'nullable|string|min:8',
             'password_confirmation' => 'nullable|required_with:password|same:password',
         ];

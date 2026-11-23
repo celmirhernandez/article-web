@@ -32,17 +32,9 @@ class AdminAuthController extends Controller
 
     public function authenticate(PageRequest $request)
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ], [
-            'email.required' => 'Email address is required.',
-            'email.email' => 'Please provide a valid email address.',
-            'password.required' => 'Password is required.',
-        ]);
+        $credentials = $request->only('email', 'password');
 
         if (! auth('admin')->attempt($credentials)) {
-
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Invalid credentials. Please try again.');
 
@@ -57,16 +49,15 @@ class AdminAuthController extends Controller
 
     public function store(AdminCreateRequest $request)
     {
-        $validated = $request->validated();
 
         DB::beginTransaction();
 
         try {
             $admin = new Admin;
-            $admin->username = strtolower($validated['username']);
-            $admin->email = strtolower($validated['email']);
-            $admin->password = $validated['password'];
-            $admin->name = $validated['name'];
+            $admin->username = $request->input('username');
+            $admin->email = $request->input('email');
+            $admin->password = $request->input('password');
+            $admin->name = $request->input('name');
             $admin->save();
 
             DB::commit();

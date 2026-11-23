@@ -55,15 +55,15 @@
                 <h2 class="portal-panel__title" id="profile-edit-title">Edit profile</h2>
                 <p class="portal-panel__lead">Leave the password fields blank to keep your current password.</p>
 
-                <form method="POST" action="{{ route('portal.profile.update') }}">
+                <form method="POST" action="">
                     @csrf
 
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="portal-label" for="profile-name">Full name</label>
                             <input type="text" class="form-control @error('name') is-invalid @enderror" id="profile-name"
-                                name="name" value="{{ old('name', $user->name) }}" autocomplete="name"
-                                spellcheck="false" required>
+                                name="name" value="{{ old('name', $user->name) }}" autocomplete="name" spellcheck="false"
+                                required>
                             @error('name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -105,10 +105,9 @@
 
                         <div class="col-md-4">
                             <label class="portal-label" for="profile-password-confirmation">Confirm new password</label>
-                            <input type="password"
-                                class="form-control @error('password_confirmation') is-invalid @enderror"
-                                id="profile-password-confirmation" name="password_confirmation"
-                                autocomplete="new-password" minlength="8">
+                            <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror"
+                                id="profile-password-confirmation" name="password_confirmation" autocomplete="new-password"
+                                minlength="8">
                             @error('password_confirmation')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

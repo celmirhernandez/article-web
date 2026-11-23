@@ -30,16 +30,15 @@ class MainController extends Controller
 
     public function updateProfile(AdminProfileUpdateRequest $request)
     {
-        $validated = $request->validated();
         $admin = auth('admin')->user();
 
         try {
-            $admin->name = $validated['name'];
-            $admin->username = $validated['username'];
-            $admin->email = $validated['email'];
+            $admin->name = $request->input('name');
+            $admin->username = $request->input('username');
+            $admin->email = $request->input('email');
 
             if (filled($validated['password'] ?? null)) {
-                $admin->password = $validated['password'];
+                $admin->password = $request->input('password');
             }
 
             $admin->save();

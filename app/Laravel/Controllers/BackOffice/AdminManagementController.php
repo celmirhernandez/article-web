@@ -70,16 +70,14 @@ class AdminManagementController extends Controller
 
     public function update(AdminUpdateRequest $request, $id = null)
     {
-        $validated = $request->validated();
-
         try {
             $admin = Admin::findOrFail($id);
-            $admin->name = $validated['name'];
-            $admin->username = strtolower($validated['username']);
-            $admin->email = strtolower($validated['email']);
+            $admin->name = $request->input('name');
+            $admin->username = $request->input('username');
+            $admin->email = $request->input('email');
 
             if (filled($validated['password'] ?? null)) {
-                $admin->password = $validated['password'];
+                $admin->password = $request->input('password');
             }
 
             $admin->save();
@@ -108,7 +106,7 @@ class AdminManagementController extends Controller
         try {
             $admin->delete();
             session()->flash('notification-status', 'success');
-            session()->flash('notification-msg', "$admin->get('username') was successfully deleted. ");
+            session()->flash('notification-msg', "$admin->username was successfully deleted. ");
 
             return redirect()->route('backoffice.admins.index');
         } catch (\Exception $e) {

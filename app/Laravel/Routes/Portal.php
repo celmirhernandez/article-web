@@ -21,8 +21,7 @@ Route::group(['as' => 'portal.',
         Route::get('/', ['as' => 'home', 'uses' => 'MainController@index']);
         Route::post('logout', ['as' => 'logout', 'uses' => 'PortalAuthController@logout']);
 
-        Route::get('profile', ['as' => 'profile', 'uses' => 'MainController@profile']);
-        Route::post('profile', ['as' => 'profile.update', 'uses' => 'MainController@updateProfile']);
+        require app_path('Laravel\Routes\Portal\Profile.php');
         require app_path('Laravel\Routes\Portal\CMS.php');
 
     });

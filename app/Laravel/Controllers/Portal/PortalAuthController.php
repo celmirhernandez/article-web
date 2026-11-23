@@ -4,6 +4,7 @@ namespace App\Laravel\Controllers\Portal;
 
 use App\Laravel\Models\User;
 use App\Laravel\Requests\PageRequest;
+use App\Laravel\Requests\Portal\PortalAuthRequest;
 use App\Laravel\Requests\Portal\PortalCreateRequest;
 use Illuminate\Support\Facades\DB;
 
@@ -28,16 +29,9 @@ class PortalAuthController extends Controller
         return view('portal.auth.register', $this->data);
     }
 
-    public function authenticate(PageRequest $request)
+    public function authenticate(PortalAuthRequest $request)
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ], [
-            'email.required' => 'Email address is required.',
-            'email.email' => 'Please provide a valid email address.',
-            'password.required' => 'Password is required.',
-        ]);
+        $credentials = $request->only(['email', 'password']);
 
         if (! auth('web')->attempt($credentials, $request->boolean('remember'))) {
             session()->flash('notification-status', 'danger');
@@ -56,15 +50,14 @@ class PortalAuthController extends Controller
 
     public function store(PortalCreateRequest $request)
     {
-        $validated = $request->validated();
 
         DB::beginTransaction();
 
         try {
             $user = new User;
-            $user->email = strtolower($validated['email']);
-            $user->password = $validated['password'];
-            $user->name = $validated['name'];
+            $user->email = strtolower($request->input('email'));
+            $user->password = $request->input('password');
+            $user->name = strtoupper($request->input('name'));
             $user->save();
 
             DB::commit();

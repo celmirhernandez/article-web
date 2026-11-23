@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
 Route::group(['as' => 'admins.', 'prefix' => 'manage'], function () {
     Route::get('/', ['as' => 'index', 'uses' => 'AdminManagementController@index']);
     Route::get('show/{id}', ['as' => 'show', 'uses' => 'AdminManagementController@show']);

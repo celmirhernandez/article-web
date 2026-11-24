@@ -19,9 +19,8 @@ Route::group(['as' => 'backoffice.',
         'middleware' => ['backoffice.auth'],
     ], function () {
         Route::get('/', ['as' => 'index', 'uses' => 'MainController@index']);
-        Route::get('profile', ['as' => 'profile', 'uses' => 'MainController@profile']);
-        Route::post('profile', ['as' => 'profile.update', 'uses' => 'MainController@updateProfile']);
         Route::post('logout', ['as' => 'logout', 'uses' => 'AdminAuthController@logout']);
+        require app_path('Laravel\Routes\BackOffice\Profile.php');
         require app_path('Laravel\Routes\BackOffice\Admins.php');
         require app_path('Laravel\Routes\BackOffice\Users.php');
     });

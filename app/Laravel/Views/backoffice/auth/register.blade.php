@@ -3,7 +3,7 @@
 @section('auth-card-class', 'bo-auth__card--wide')
 
 @section('auth-content')
-    <form action="{{ route('backoffice.auth.store') }}" method="POST">
+    <form action="" method="POST">
         @csrf
 
         <div class="mb-3">

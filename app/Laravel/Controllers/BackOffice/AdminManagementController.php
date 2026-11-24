@@ -21,13 +21,6 @@ class AdminManagementController extends Controller
         return view('backoffice.admin-management.index', $this->data);
     }
 
-    /* public function create(PageRequest $request)
-    {
-        $this->data['page_title'] = 'Create Administrator';
-
-        return view('backoffice.admin-management.create', $this->data);
-    } */
-
     public function edit(PageRequest $request, $id = null)
     {
         $this->data['page_title'] = 'Edit Administrator';

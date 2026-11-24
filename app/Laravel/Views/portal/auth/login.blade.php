@@ -5,13 +5,13 @@
     <h1 class="portal-title">Welcome back</h1>
     <p class="portal-lead">Sign in to continue reading and manage your account.</p>
 
-    <form action="{{ route('portal.auth.authenticate') }}" method="POST">
+    <form action="" method="POST">
         @csrf
 
         <div class="mb-3">
             <label class="portal-label" for="login-email">Email address</label>
-            <input type="email" class="form-control @error('email') is-invalid @enderror" id="login-email"
-                name="email" value="{{ old('email') }}" autocomplete="email" spellcheck="false" required autofocus>
+            <input type="email" class="form-control @error('email') is-invalid @enderror" id="login-email" name="email"
+                value="{{ old('email') }}" autocomplete="email" spellcheck="false" required autofocus>
             @error('email')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror

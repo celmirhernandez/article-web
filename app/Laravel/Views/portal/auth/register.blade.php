@@ -7,14 +7,22 @@
     <h1 class="portal-title">Create your account</h1>
     <p class="portal-lead">Join {{ $website_name }} to save stories and receive the latest issues.</p>
 
-    <form action="{{ route('portal.auth.store') }}" method="POST">
+    <form action="" method="POST">
         @csrf
-
         <div class="mb-3">
             <label class="portal-label" for="register-name">Full name</label>
             <input type="text" class="form-control @error('name') is-invalid @enderror" id="register-name" name="name"
                 value="{{ old('name') }}" autocomplete="name" spellcheck="false" autofocus>
             @error('name')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
+            <label class="portal-label" for="register-username">Username</label>
+            <input type="text" class="form-control @error('username') is-invalid @enderror" id="register-username"
+                name="username" value="{{ old('username') }}" autocomplete="username" spellcheck="false" autofocus>
+            @error('username')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
         </div>

@@ -1,7 +1,7 @@
 @extends('backoffice._layouts.auth')
 
 @section('auth-content')
-    <form action="{{ route('backoffice.auth.authenticate') }}" method="POST">
+    <form method="POST" action="">
         @csrf
 
         <div class="mb-3">

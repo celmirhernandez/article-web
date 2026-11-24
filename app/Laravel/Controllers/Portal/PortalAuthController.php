@@ -5,7 +5,7 @@ namespace App\Laravel\Controllers\Portal;
 use App\Laravel\Models\User;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Requests\Portal\PortalAuthRequest;
-use App\Laravel\Requests\Portal\PortalCreateRequest;
+use App\Laravel\Requests\Portal\PortalStoreRequest;
 use Illuminate\Support\Facades\DB;
 
 class PortalAuthController extends Controller
@@ -31,24 +31,21 @@ class PortalAuthController extends Controller
 
     public function authenticate(PortalAuthRequest $request)
     {
-        $credentials = $request->only(['email', 'password']);
+        $credentials = $request->safe()->only('email', 'password');
 
-        if (! auth('web')->attempt($credentials, $request->boolean('remember'))) {
-            session()->flash('notification-status', 'danger');
-            session()->flash('notification-msg', 'Invalid credentials. Please try again.');
-
-            return redirect()->back()->withInput($request->only('email'));
+        if (! auth('web')->attempt($credentials)) {
+            session()->flash('notification-status', 'failed');
+            session()->flash('notification-msg', 'Invalid Credentials. Please try again.');
         }
 
-        $request->session()->regenerate();
-
+        $request->session()->regenerate(true);
         session()->flash('notification-status', 'success');
-        session()->flash('notification-msg', 'Successfully logged in. Welcome back!');
+        session()->flash('notification-msg', 'Authentication Successful. Welcome back!');
 
         return redirect()->route('portal.home');
     }
 
-    public function store(PortalCreateRequest $request)
+    public function store(PortalStoreRequest $request)
     {
 
         DB::beginTransaction();
@@ -58,9 +55,15 @@ class PortalAuthController extends Controller
             $user->email = strtolower($request->input('email'));
             $user->password = $request->input('password');
             $user->name = strtoupper($request->input('name'));
+            $user->username = $request->input('username');
             $user->save();
 
             DB::commit();
+
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', 'You have been successfully registered. Please login to continue');
+
+            return redirect()->route('portal.auth.login');
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -70,10 +73,6 @@ class PortalAuthController extends Controller
             return redirect()->back()->withInput();
         }
 
-        session()->flash('notification-status', 'success');
-        session()->flash('notification-msg', 'You have been successfully registered. Please login to continue');
-
-        return redirect()->route('portal.auth.login');
     }
 
     public function logout(PageRequest $request)

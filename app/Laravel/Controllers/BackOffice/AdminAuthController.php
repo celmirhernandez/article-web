@@ -3,7 +3,8 @@
 namespace App\Laravel\Controllers\BackOffice;
 
 use App\Laravel\Models\Admin;
-use App\Laravel\Requests\BackOffice\AdminCreateRequest;
+use App\Laravel\Requests\BackOffice\AdminAuthRequest;
+use App\Laravel\Requests\BackOffice\AdminStoreRequest;
 use App\Laravel\Requests\PageRequest;
 use Illuminate\Support\Facades\DB;
 
@@ -30,28 +31,26 @@ class AdminAuthController extends Controller
         return view('backoffice.auth.register', $this->data);
     }
 
-    public function authenticate(PageRequest $request)
+    public function authenticate(AdminAuthRequest $request)
     {
         $credentials = $request->only('email', 'password');
 
         if (! auth('admin')->attempt($credentials)) {
-            session()->flash('notification-status', 'danger');
-            session()->flash('notification-msg', 'Invalid credentials. Please try again.');
-
-            return redirect()->back();
-        } else {
-            session()->flash('notification-status', 'success');
-            session()->flash('notification-msg', 'Successfully logged in. Welcome back!');
-
-            return redirect()->route('backoffice.index');
+            session()->flash('notification-status', 'failed');
+            session()->flash('notification-msg', 'Invalid Credentials. Please try again.');
         }
+
+        $request->session()->regenerate(true);
+        session()->flash('notification-status', 'success');
+        session()->flash('notification-msg', 'Authentication Successful. Welcome back!');
+
+        return redirect()->route('backoffice.index');
     }
 
-    public function store(AdminCreateRequest $request)
+    public function store(AdminStoreRequest $request)
     {
 
         DB::beginTransaction();
-
         try {
             $admin = new Admin;
             $admin->username = $request->input('username');
@@ -59,8 +58,12 @@ class AdminAuthController extends Controller
             $admin->password = $request->input('password');
             $admin->name = $request->input('name');
             $admin->save();
-
             DB::commit();
+
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', 'You have been successfully registered. Please login to continue');
+
+            return redirect()->route('backoffice.auth.login');
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -69,11 +72,6 @@ class AdminAuthController extends Controller
 
             return redirect()->back()->withInput();
         }
-
-        session()->flash('notification-status', 'success');
-        session()->flash('notification-msg', 'You have been successfully registered. Please login to continue');
-
-        return redirect()->route('backoffice.auth.login');
     }
 
     public function logout(PageRequest $request)

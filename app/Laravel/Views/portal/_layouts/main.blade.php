@@ -22,6 +22,7 @@
     </div>
 
     @include('portal._components.scripts')
+    @yield('portal-scripts')
 </body>
 
 </html>

@@ -14,7 +14,7 @@ class PortalAuthRequest extends FormRequest
     protected function prepareForValidation()
     {
         if (is_string($this->email)) {
-            $this->merge(['email' => strtolower($this->email)]);
+            $this->merge(['email' => strtolower(trim($this->email))]);
         }
     }
 
@@ -31,9 +31,8 @@ class PortalAuthRequest extends FormRequest
         return [
             'email.required' => 'Email address is required.',
             'email.email' => 'Please provide a valid email address.',
-            'email.unique' => 'This email address is already registered.',
             'password.required' => 'Password is required.',
-            'password.min' => 'Password must be at least 8 characters long.',
+            'password.min' => 'Invalid Credentials.',
         ];
     }
 }

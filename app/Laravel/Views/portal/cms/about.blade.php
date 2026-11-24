@@ -1,9 +1,19 @@
 @extends('portal._layouts.main')
 
 @section('portal-content')
-    <div id="editor">
-        <textarea class="form-control editor" name="answer"></textarea>
-    </div>
+    <form action="" method="post">
+        <div id="editor">
+            <textarea class="form-control editor" name="page"></textarea>
+        </div>
+        <button class="btn btn-submit" type="submit">
+            Save
+        </button>
+    </form>
+
+    <hr>
+    <div>{{ $content->content }}</div> {{-- <-- <p>Hello world</p>   --}}
+
+    <div>{!! $content->content !!}</div> {{-- <-- Hello world  --}}
 @endsection
 
 @section('portal-scripts')

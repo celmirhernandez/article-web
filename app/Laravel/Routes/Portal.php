@@ -21,7 +21,7 @@ Route::group(['as' => 'portal.',
         Route::get('/', ['as' => 'home', 'uses' => 'MainController@index']);
         Route::post('logout', ['as' => 'logout', 'uses' => 'PortalAuthController@logout']);
         require app_path('Laravel\Routes\Portal\Profile.php');
+        require app_path('Laravel\Routes\Portal\Article.php');
         require app_path('Laravel\Routes\Portal\CMS.php');
-
     });
 });

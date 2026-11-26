@@ -14,11 +14,13 @@ class ArticleTransformer extends TransformerAbstract
     {
         return [
             'id' => $article->id ?: 0,
-            'name' => $article->name ?: '',
+            'title' => $article->title ?: '',
+            'excerpts' => $article->excerpts ?: '',
             'description' => $article->description ?: '',
+            'views' => $article->views ?: 0,
+            'image_path' => $article->image_path ?: '',
             'date_created' => $this->date_response($article->created_at),
             'date_modified' => $this->date_response($article->updated_at),
-            /* 'image' => $this->image_response($article->directory,$article->filename) */
         ];
     }
 }

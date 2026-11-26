@@ -7,7 +7,6 @@
     @include('backoffice._components.scripts')
     @include('backoffice._components.fonts')
     @yield('admin-styles')
-    @stack('head')
     <title>{{ $page_title }}</title>
 </head>
 
@@ -23,6 +22,8 @@
             </main>
         </div>
     </div>
+
+    @yield('backoffice-scripts')
 </body>
 
 </html>

@@ -15,6 +15,10 @@ class UserUpdateRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if (is_string($this->username)) {
+            $this->merge(['username' => strtolower(trim($this->username))]);
+        }
+
         if (is_string($this->email)) {
             $this->merge(['email' => strtolower($this->email)]);
         }
@@ -27,6 +31,12 @@ class UserUpdateRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
+            'username' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('users', 'username')->ignore($userId),
+            ],
             'email' => [
                 'required',
                 'string',
@@ -34,8 +44,6 @@ class UserUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($userId),
             ],
-            'password' => ['nullable', 'string', 'min:8'],
-            'password_confirmation' => ['nullable', 'required_with:password', 'same:password'],
         ];
     }
 
@@ -43,12 +51,11 @@ class UserUpdateRequest extends FormRequest
     {
         return [
             'name.required' => 'Name is required.',
+            'username.required' => 'Username is required.',
+            'username.unique' => 'This username is already taken.',
             'email.required' => 'Email address is required.',
             'email.email' => 'Please provide a valid email address.',
             'email.unique' => 'This email address is already registered.',
-            'password.min' => 'Password must be at least 8 characters long.',
-            'password_confirmation.required_with' => 'Please confirm your new password.',
-            'password_confirmation.same' => 'Password confirmation does not match.',
         ];
     }
 }

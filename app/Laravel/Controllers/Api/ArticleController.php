@@ -87,8 +87,9 @@ class ArticleController extends Controller
         try {
 
             $article = new Article;
-            /* $article->user_id = $auth->id; */
-            $article->name = $request->input('name');
+            $article->user_id = auth('api')->id();
+            $article->title = $request->input('title');
+            $article->excerpts = $request->input('excerpts');
             $article->description = $request->input('description');
 
             /* if ($request->hasFile('image')) {
@@ -130,20 +131,11 @@ class ArticleController extends Controller
         /*  $auth = $request->user($this->guard); */
         $article = Article::findOrFail($id);
 
-        if (! $article) {
-            $this->response['status'] = false;
-            $this->response['status_code'] = 'ARTICLE_NOT_FOUND';
-            $this->response['msg'] = 'Article not found.';
-            $this->response_code = 404;
-
-            goto callback;
-        }
-
         DB::beginTransaction();
         try {
 
-            /* $article->user_id = $auth->id; */
-            $article->name = $request->input('name');
+            $article->title = $request->input('title');
+            $article->excerpts = $request->input('excerpts');
             $article->description = $request->input('description');
 
             /* if ($request->hasFile('image')) {
@@ -184,14 +176,6 @@ class ArticleController extends Controller
     public function destroy(PageRequest $request, $id = null)
     {
         $article = Article::findOrFail($id);
-        if (! $article) {
-            $this->response['status'] = false;
-            $this->response['status_code'] = 'ARTICLE_NOT_FOUND';
-            $this->response['msg'] = 'Article not found.';
-            $this->response_code = 404;
-
-            goto callback;
-        }
 
         DB::beginTransaction();
         try {

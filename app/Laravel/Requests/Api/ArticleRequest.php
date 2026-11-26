@@ -9,8 +9,9 @@ class ArticleRequest extends ApiRequestManager
     public function rules()
     {
         $rules = [
-            'name' => "required|between:2,30|regex:/^[A-Za-z0-9'-. \s]+$/",
-            'description' => 'required|min:2',
+            'title' => 'required|string|max:255',
+            'excerpts' => 'nullable|string|max:255',
+            'description' => 'required|string|min:2',
             /* 'image' => 'required|mimes:jpeg,jpg,png|max:5000', */
         ];
 
@@ -25,8 +26,9 @@ class ArticleRequest extends ApiRequestManager
     {
         return [
             'required' => 'Field is required.',
-            'name.regex' => 'Invalid article title.',
-            'name.between' => 'Article title should be between 2 to 30 characters only.',
+            'title.required' => 'Article title is required.',
+            'title.max' => 'Article title must not exceed 255 characters.',
+            'description.required' => 'Article description is required.',
             /* 'image.mimes' => 'Invalid image format.',
             'max' => 'Maximum file size is 5MB.', */
         ];

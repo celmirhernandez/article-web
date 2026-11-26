@@ -15,7 +15,8 @@
                 <p class="portal-profile__lead">Review and update your account details.</p>
             </div>
             <button class="portal-profile__edit" type="button" data-bs-toggle="collapse" data-bs-target="#profileEditForm"
-                aria-expanded="{{ $errors->any() ? 'true' : 'false' }}" aria-controls="profileEditForm">
+                aria-expanded="{{ $errors->hasAny(['name', 'username', 'email']) ? 'true' : 'false' }}"
+                aria-controls="profileEditForm">
                 <i class="bi bi-pencil" aria-hidden="true"></i>
                 Edit profile
             </button>
@@ -36,6 +37,10 @@
                     <dd>{{ $user->name ?: '—' }}</dd>
                 </div>
                 <div class="portal-profile__row">
+                    <dt>Username</dt>
+                    <dd>{{ $user->username ?: '—' }}</dd>
+                </div>
+                <div class="portal-profile__row">
                     <dt>Email address</dt>
                     <dd>{{ $user->email }}</dd>
                 </div>
@@ -50,10 +55,11 @@
             </dl>
         </section>
 
-        <div class="collapse portal-profile__edit-collapse {{ $errors->any() ? 'show' : '' }}" id="profileEditForm">
+        <div class="collapse portal-profile__edit-collapse {{ $errors->hasAny(['name', 'username', 'email']) ? 'show' : '' }}"
+            id="profileEditForm">
             <section class="portal-panel" aria-labelledby="profile-edit-title">
                 <h2 class="portal-panel__title" id="profile-edit-title">Edit profile</h2>
-                <p class="portal-panel__lead">Leave the password fields blank to keep your current password.</p>
+                <p class="portal-panel__lead">Update your account details below.</p>
 
                 <form method="POST" action="">
                     @csrf
@@ -62,14 +68,24 @@
                         <div class="col-md-6">
                             <label class="portal-label" for="profile-name">Full name</label>
                             <input type="text" class="form-control @error('name') is-invalid @enderror" id="profile-name"
-                                name="name" value="{{ old('name', $user->name) }}" autocomplete="name" spellcheck="false"
-                                required>
+                                name="name" value="{{ old('name', $user->name) }}" autocomplete="name"
+                                spellcheck="false" required>
                             @error('name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <div class="col-md-6">
+                            <label class="portal-label" for="profile-username">Username</label>
+                            <input type="text" class="form-control @error('username') is-invalid @enderror"
+                                id="profile-username" name="username" value="{{ old('username', $user->username) }}"
+                                autocomplete="username" spellcheck="false" required>
+                            @error('username')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-12">
                             <label class="portal-label" for="profile-email">Email address</label>
                             <input type="email" class="form-control @error('email') is-invalid @enderror"
                                 id="profile-email" name="email" value="{{ old('email', $user->email) }}"
@@ -78,48 +94,93 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+                    </div>
 
-                        <div class="col-12">
-                            <div class="portal-profile__rule"></div>
-                        </div>
+                    <div class="portal-profile__actions">
+                        <button type="submit" class="portal-profile__save">Save changes</button>
+                        <a href="{{ route('portal.profile.index') }}" class="portal-profile__cancel">Cancel</a>
+                    </div>
+                </form>
+            </section>
+        </div>
 
-                        <div class="col-md-4">
-                            <label class="portal-label" for="profile-current-password">Current password</label>
-                            <input type="password" class="form-control @error('current_password') is-invalid @enderror"
-                                id="profile-current-password" name="current_password" autocomplete="current-password">
-                            <p class="portal-hint">Only required when changing your password.</p>
-                            @error('current_password')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+        <section class="portal-panel mt-4" aria-labelledby="profile-password-title">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <h2 class="portal-panel__title" id="profile-password-title">Password</h2>
+                    <p class="portal-panel__lead mb-0">Set a new password for your account.</p>
+                </div>
+                <button type="button" class="portal-profile__edit" data-bs-toggle="modal"
+                    data-bs-target="#changePasswordConfirmModal">
+                    <i class="bi bi-key" aria-hidden="true"></i>
+                    Change password
+                </button>
+            </div>
+        </section>
 
-                        <div class="col-md-4">
+        <div class="modal fade" id="changePasswordConfirmModal" tabindex="-1" aria-labelledby="changePasswordConfirmLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title" id="changePasswordConfirmLabel">Change password</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-0">Are you sure you want to change your password?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-link text-decoration-none text-muted px-0"
+                            data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="portal-profile__save" id="confirmChangePassword">Continue</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" method="POST" action="{{ route('portal.profile.password') }}">
+                    @csrf
+                    @method('PATCH')
+
+                    <div class="modal-header">
+                        <h2 class="modal-title" id="changePasswordLabel">Set new password</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="mb-3">
                             <label class="portal-label" for="profile-password">New password</label>
                             <input type="password" class="form-control @error('password') is-invalid @enderror"
-                                id="profile-password" name="password" autocomplete="new-password" minlength="8">
+                                id="profile-password" name="password" autocomplete="new-password" minlength="8"
+                                required>
                             <p class="portal-hint">At least 8 characters.</p>
                             @error('password')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="mb-0">
                             <label class="portal-label" for="profile-password-confirmation">Confirm new password</label>
-                            <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror"
-                                id="profile-password-confirmation" name="password_confirmation" autocomplete="new-password"
-                                minlength="8">
+                            <input type="password"
+                                class="form-control @error('password_confirmation') is-invalid @enderror"
+                                id="profile-password-confirmation" name="password_confirmation"
+                                autocomplete="new-password" minlength="8" required>
                             @error('password_confirmation')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                     </div>
 
-                    <div class="portal-profile__actions">
-                        <button type="submit" class="portal-profile__save">Save changes</button>
-                        <a href="{{ route('portal.profile') }}" class="portal-profile__cancel">Cancel</a>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-link text-decoration-none text-muted px-0"
+                            data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="portal-profile__save">Update password</button>
                     </div>
                 </form>
-            </section>
+            </div>
         </div>
     </div>
 @endsection
@@ -281,12 +342,6 @@
             margin-top: 1.5rem;
         }
 
-        .portal-profile__rule {
-            height: 1px;
-            margin: 0.5rem 0;
-            background-color: var(--portal-line);
-        }
-
         .portal-profile .form-control {
             padding: 0.75rem 0.9rem;
             border: 1px solid #ded9c9;
@@ -361,6 +416,38 @@
             outline-offset: 3px;
         }
 
+        .portal-profile .modal-content {
+            border: 1px solid var(--portal-line);
+            border-top: 3px solid var(--portal-gold);
+            border-radius: 2px;
+            background-color: var(--portal-paper);
+            box-shadow: 0 24px 64px rgba(34, 34, 34, 0.18);
+        }
+
+        .portal-profile .modal-header {
+            align-items: flex-start;
+            padding: clamp(1.1rem, 4vw, 1.5rem) clamp(1.1rem, 4vw, 1.5rem) 0.6rem;
+            border-bottom: 0;
+        }
+
+        .portal-profile .modal-title {
+            color: var(--portal-ink);
+            font-family: "Playfair Display", serif;
+            font-size: clamp(1.25rem, 4vw, 1.5rem);
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .portal-profile .modal-body {
+            padding: 0 clamp(1.1rem, 4vw, 1.5rem) 1.35rem;
+        }
+
+        .portal-profile .modal-footer {
+            gap: 0.6rem;
+            padding: 0 clamp(1.1rem, 4vw, 1.5rem) clamp(1.1rem, 4vw, 1.5rem);
+            border-top: 0;
+        }
+
         @media (max-width: 575.98px) {
             .portal-profile__list {
                 grid-template-columns: 1fr;
@@ -375,4 +462,33 @@
             }
         }
     </style>
+@endsection
+
+@section('portal-scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const confirmEl = document.getElementById('changePasswordConfirmModal');
+            const formEl = document.getElementById('changePasswordModal');
+            if (!confirmEl || !formEl) return;
+
+            const confirmModal = bootstrap.Modal.getOrCreateInstance(confirmEl);
+            const formModal = bootstrap.Modal.getOrCreateInstance(formEl);
+            let proceed = false;
+
+            document.getElementById('confirmChangePassword').addEventListener('click', () => {
+                proceed = true;
+                confirmModal.hide();
+            });
+
+            confirmEl.addEventListener('hidden.bs.modal', () => {
+                if (!proceed) return;
+                proceed = false;
+                formModal.show();
+            });
+
+            @if ($errors->has('password') || $errors->has('password_confirmation'))
+                formModal.show();
+            @endif
+        });
+    </script>
 @endsection

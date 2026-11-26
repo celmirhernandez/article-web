@@ -15,7 +15,7 @@
 
     <div class="row">
         <div class="col-12 col-xl-8">
-            <div class="card border shadow-sm">
+            <div class="card border shadow-sm mb-4">
                 <div class="card-body p-4">
                     <form method="POST" action="{{ route('backoffice.users.update', $record->id) }}">
                         @csrf
@@ -30,31 +30,21 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="email" class="form-label small fw-semibold">Email address</label>
-                            <input type="email" id="email" name="email" value="{{ old('email', $record->email) }}"
-                                class="form-control @error('email') is-invalid @enderror" autocomplete="email" required>
-                            @error('email')
+                            <label for="username" class="form-label small fw-semibold">Username</label>
+                            <input type="text" id="username" name="username"
+                                value="{{ old('username', $record->username) }}"
+                                class="form-control @error('username') is-invalid @enderror" autocomplete="username"
+                                required>
+                            @error('username')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <div class="mb-3">
-                            <label for="password" class="form-label small fw-semibold">New password</label>
-                            <input type="password" id="password" name="password"
-                                class="form-control @error('password') is-invalid @enderror"
-                                autocomplete="new-password" minlength="8">
-                            <div class="form-text">Leave blank to keep the current password.</div>
-                            @error('password')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="mb-4">
-                            <label for="password_confirmation" class="form-label small fw-semibold">Confirm new password</label>
-                            <input type="password" id="password_confirmation" name="password_confirmation"
-                                class="form-control @error('password_confirmation') is-invalid @enderror"
-                                autocomplete="new-password" minlength="8">
-                            @error('password_confirmation')
+                            <label for="email" class="form-label small fw-semibold">Email address</label>
+                            <input type="email" id="email" name="email" value="{{ old('email', $record->email) }}"
+                                class="form-control @error('email') is-invalid @enderror" autocomplete="email" required>
+                            @error('email')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -67,6 +57,119 @@
                     </form>
                 </div>
             </div>
+
+            <div class="card border shadow-sm">
+                <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div>
+                        <h3 class="h6 font-header fw-semibold mb-1">Password</h3>
+                        <p class="text-muted small mb-0">Set a new password for this user.</p>
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+                        data-bs-toggle="modal" data-bs-target="#changePasswordConfirmModal">
+                        <i class="bi bi-key" aria-hidden="true"></i>
+                        <span>Change password</span>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
+
+    <div class="modal fade" id="changePasswordConfirmModal" tabindex="-1"
+        aria-labelledby="changePasswordConfirmLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title h5" id="changePasswordConfirmLabel">Change password</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">
+                        Are you sure you want to change the password for
+                        <strong>{{ $record->name ?: $record->email }}</strong>?
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link text-decoration-none text-muted px-0"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmChangePassword">Continue</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" method="POST"
+                action="{{ route('backoffice.users.password', $record->id) }}">
+                @csrf
+                @method('PATCH')
+
+                <div class="modal-header">
+                    <h3 class="modal-title h5" id="changePasswordLabel">Set new password</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="text-muted small">Enter a new password for
+                        {{ $record->name ?: $record->email }}.</p>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label small fw-semibold">New password</label>
+                        <input type="password" id="password" name="password"
+                            class="form-control @error('password') is-invalid @enderror" autocomplete="new-password"
+                            minlength="8" required>
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-0">
+                        <label for="password_confirmation" class="form-label small fw-semibold">Confirm new password</label>
+                        <input type="password" id="password_confirmation" name="password_confirmation"
+                            class="form-control @error('password_confirmation') is-invalid @enderror"
+                            autocomplete="new-password" minlength="8" required>
+                        @error('password_confirmation')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link text-decoration-none text-muted px-0"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endsection
+
+@section('backoffice-scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const confirmEl = document.getElementById('changePasswordConfirmModal');
+            const formEl = document.getElementById('changePasswordModal');
+            if (!confirmEl || !formEl) return;
+
+            const confirmModal = bootstrap.Modal.getOrCreateInstance(confirmEl);
+            const formModal = bootstrap.Modal.getOrCreateInstance(formEl);
+            let proceed = false;
+
+            document.getElementById('confirmChangePassword').addEventListener('click', () => {
+                proceed = true;
+                confirmModal.hide();
+            });
+
+            confirmEl.addEventListener('hidden.bs.modal', () => {
+                if (!proceed) return;
+                proceed = false;
+                formModal.show();
+            });
+
+            @if ($errors->has('password') || $errors->has('password_confirmation'))
+                formModal.show();
+            @endif
+        });
+    </script>
 @endsection

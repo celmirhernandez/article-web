@@ -18,7 +18,6 @@ class UserTransformer extends TransformerAbstract{
 
             'email' => $user->email ?:"",
             'date_registered' => $this->date_response($user->created_at),
-            'avatar' => $this->image_response($user->directory,$user->filename)
         ];
     }
 }

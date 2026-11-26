@@ -10,13 +10,6 @@ class Page extends Model
     use SoftDeletes;
 
     /**
-     * Enable soft delete in table
-     *
-     * @var bool
-     */
-    protected $softDelete = true;
-
-    /**
      * The database table used by the model.
      *
      * @var string

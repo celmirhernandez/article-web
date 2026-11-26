@@ -42,8 +42,6 @@ class AdminProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique('admins', 'email')->ignore($adminId),
             ],
-            'password' => ['nullable', 'string', 'min:8'],
-            'password_confirmation' => ['nullable', 'required_with:password', 'same:password'],
         ];
     }
 
@@ -56,9 +54,6 @@ class AdminProfileUpdateRequest extends FormRequest
             'email.required' => 'Email address is required.',
             'email.email' => 'Please provide a valid email address.',
             'email.unique' => 'This email address is already registered.',
-            'password.min' => 'Password must be at least 8 characters long.',
-            'password_confirmation.required_with' => 'Please confirm your new password.',
-            'password_confirmation.same' => 'Password confirmation does not match.',
         ];
     }
 }

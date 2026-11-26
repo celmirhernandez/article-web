@@ -3,7 +3,6 @@
 namespace App\Laravel\Controllers\Portal;
 
 use App\Laravel\Requests\PageRequest;
-use App\Laravel\Requests\Portal\PortalUpdateRequest;
 
 class MainController extends Controller
 {
@@ -19,13 +18,4 @@ class MainController extends Controller
 
         return view('portal.index', $this->data);
     }
-
-    public function profile(PageRequest $request)
-    {
-        $this->data['user'] = auth('web')->user();
-
-        return view('portal.profile', $this->data);
-    }
-
-    public function update_profile(PortalUpdateRequest $request) {}
 }

@@ -19,19 +19,4 @@ Route::group(['as' => 'api.',
     });
 
     require app_path('Laravel\Routes\Api\Auth.php');
-
-    /* Route::group(['middleware' => "api.auth"],function(){
-        Route::group(['prefix' => "profile",'as' => 'profile.'],function(){
-            Route::post('info','ProfileController@show')->name('info');
-        });
-
-        Route::group(['prefix' => "articles",'as' => 'article.'],function(){
-            Route::post('/','ArticleController@index')->name('index');
-            Route::post('info','ArticleController@show')->name('info')->middleware(["api.exist:article", "api.exist:own_article"]);
-            Route::post('create','ArticleController@store')->name('create');
-            Route::post('edit','ArticleController@update')->name('edit')->middleware(["api.exist:article", "api.exist:own_article"]);
-            Route::post('delete','ArticleController@destroy')->name('delete')->middleware(["api.exist:article", "api.exist:own_article"]);
-        });
-    }); */
-
 });

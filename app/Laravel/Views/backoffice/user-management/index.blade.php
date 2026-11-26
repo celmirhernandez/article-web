@@ -4,13 +4,17 @@
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
         <div>
             <p class="bo-eyebrow mb-1">Administration</p>
-            <h2 class="h4 font-header fw-semibold mb-1">Users</h2>
-            <p class="text-muted small mb-0">Manage the accounts that can sign in to the public site.</p>
+            <h2 class="h4 font-header fw-semibold mb-1">{{ $show_deleted ? 'Deleted users' : 'Users' }}</h2>
+            <p class="text-muted small mb-0">
+                {{ $show_deleted ? 'Restore user accounts that were removed.' : 'Manage the accounts that can sign in to the public site.' }}
+            </p>
         </div>
-        {{-- <a href="{{ route('backoffice.users.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
-            <i class="bi bi-plus-lg" aria-hidden="true"></i>
-            <span>Add user</span>
-        </a> --}}
+        <div class="btn-group btn-group-sm" role="group" aria-label="User account filter">
+            <a href="{{ route('backoffice.users.index') }}"
+                class="btn {{ $show_deleted ? 'btn-outline-secondary' : 'btn-secondary' }}">Active</a>
+            <a href="{{ route('backoffice.users.index', ['trashed' => 1]) }}"
+                class="btn {{ $show_deleted ? 'btn-secondary' : 'btn-outline-secondary' }}">Deleted</a>
+        </div>
     </div>
 
     <div class="card border shadow-sm overflow-hidden">
@@ -20,12 +24,15 @@
                     <tr>
                         <th scope="col" class="text-uppercase small text-muted fw-semibold">Name</th>
                         <th scope="col" class="text-uppercase small text-muted fw-semibold">Email</th>
-                        <th scope="col" class="text-uppercase small text-muted fw-semibold">Registered</th>
+                        <th scope="col" class="text-uppercase small text-muted fw-semibold">{{ $show_deleted ? 'Deleted' : 'Registered' }}</th>
                         <th scope="col" class="text-uppercase small text-muted fw-semibold text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($records as $record)
+                        @php
+                            $date = $show_deleted ? $record->deleted_at : $record->created_at;
+                        @endphp
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center gap-2">
@@ -37,44 +44,60 @@
                             </td>
                             <td class="text-muted">{{ $record->email }}</td>
                             <td>
-                                @if ($record->created_at)
-                                    <span class="d-block">{{ $record->created_at->format('M j, Y') }}</span>
-                                    <span class="d-block small text-muted">{{ $record->created_at->format('g:i A') }}</span>
+                                @if ($date)
+                                    <span class="d-block">{{ $date->format('M j, Y') }}</span>
+                                    <span class="d-block small text-muted">{{ $date->format('g:i A') }}</span>
                                 @else
                                     <span class="text-muted">—</span>
                                 @endif
                             </td>
                             <td class="text-end text-nowrap">
                                 <div class="d-inline-flex align-items-center gap-1">
-                                    <a href="{{ route('backoffice.users.show', $record->id) }}"
-                                        class="btn btn-sm btn-outline-secondary"
-                                        aria-label="View {{ $record->name ?: $record->email }}">
-                                        <i class="bi bi-eye" aria-hidden="true"></i>
-                                    </a>
-                                    <a href="{{ route('backoffice.users.edit', $record->id) }}"
-                                        class="btn btn-sm btn-outline-primary"
-                                        aria-label="Edit {{ $record->name ?: $record->email }}">
-                                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                                    </a>
-                                    <form method="POST" action="{{ route('backoffice.users.delete', $record->id) }}"
-                                        onsubmit="return confirm('Delete this user? This cannot be undone.');">
-                                        @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-danger"
-                                            aria-label="Delete {{ $record->name ?: $record->email }}">
-                                            <i class="bi bi-trash" aria-hidden="true"></i>
-                                        </button>
-                                    </form>
+                                    @if ($show_deleted)
+                                        <form method="POST" action="{{ route('backoffice.users.restore', $record->id) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit"
+                                                class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2">
+                                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                                <span>Restore</span>
+                                            </button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('backoffice.users.show', $record->id) }}"
+                                            class="btn btn-sm btn-outline-secondary"
+                                            aria-label="View {{ $record->name ?: $record->email }}">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+                                        <a href="{{ route('backoffice.users.edit', $record->id) }}"
+                                            class="btn btn-sm btn-outline-primary"
+                                            aria-label="Edit {{ $record->name ?: $record->email }}">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <form method="POST" action="{{ route('backoffice.users.delete', $record->id) }}"
+                                            onsubmit="return confirm('Delete this user? They will no longer be able to sign in.');">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                aria-label="Delete {{ $record->name ?: $record->email }}">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="4" class="py-5 text-center">
-                                <i class="bi bi-people fs-2 text-secondary d-block mb-2" aria-hidden="true"></i>
-                                <p class="fw-semibold mb-1">No users yet.</p>
-                                <p class="small text-muted mb-3">New accounts will appear here once they are created.</p>
-                                <a href="{{ route('backoffice.users.create') }}" class="btn btn-sm btn-primary">Add
-                                    user</a>
+                                @if ($show_deleted)
+                                    <i class="bi bi-archive fs-2 text-secondary d-block mb-2" aria-hidden="true"></i>
+                                    <p class="fw-semibold mb-1">No deleted users.</p>
+                                    <p class="small text-muted mb-0">Deleted user accounts will appear here.</p>
+                                @else
+                                    <i class="bi bi-people fs-2 text-secondary d-block mb-2" aria-hidden="true"></i>
+                                    <p class="fw-semibold mb-1">No users yet.</p>
+                                    <p class="small text-muted mb-0">New accounts will appear here once they are created.</p>
+                                @endif
                             </td>
                         </tr>
                     @endforelse

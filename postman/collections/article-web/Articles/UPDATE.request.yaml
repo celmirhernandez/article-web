@@ -1,11 +1,11 @@
 $kind: http-request
-url: "{{articles_edit_url}}/1"
+url: "{{dev_url}}/articles/edit/2"
 method: POST
 body:
   type: json
   content: "{\r
 
-    \    \"name\" : \"TEST\",\r
+    \    \"title\" : \"TEST\",\r
 
     \    \"description\" : \"TEST\"\r
 

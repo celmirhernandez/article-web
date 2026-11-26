@@ -22,6 +22,10 @@
                         <dd class="mb-0 fw-semibold text-end text-break">{{ $record->name ?: '—' }}</dd>
                     </div>
                     <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 px-4 py-3 border-bottom">
+                        <dt class="small text-muted fw-normal mb-0">Username</dt>
+                        <dd class="mb-0 fw-semibold text-end text-break">{{ $record->username }}</dd>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 px-4 py-3 border-bottom">
                         <dt class="small text-muted fw-normal mb-0">Email</dt>
                         <dd class="mb-0 fw-semibold text-end text-break">{{ $record->email }}</dd>
                     </div>

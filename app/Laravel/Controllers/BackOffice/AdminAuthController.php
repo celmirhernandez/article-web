@@ -36,8 +36,10 @@ class AdminAuthController extends Controller
         $credentials = $request->only('email', 'password');
 
         if (! auth('admin')->attempt($credentials)) {
-            session()->flash('notification-status', 'failed');
+            session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Invalid Credentials. Please try again.');
+
+            return redirect()->back()->withInput($request->only('email'));
         }
 
         $request->session()->regenerate(true);

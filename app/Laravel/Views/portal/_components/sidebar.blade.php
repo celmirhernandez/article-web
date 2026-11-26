@@ -2,7 +2,10 @@
     $user = auth('web')->user();
 
     $sections = [
-        'Portal' => [['label' => 'Dashboard', 'icon' => 'bi-grid-1x2', 'route' => 'portal.home']],
+        'Portal' => [
+            ['label' => 'Dashboard', 'icon' => 'bi-grid-1x2', 'route' => 'portal.home'],
+            ['label' => 'Articles', 'icon' => 'bi-file-earmark-text', 'route' => 'portal.articles.index'],
+        ],
         'Content Management System' => [
             ['label' => 'Home', 'icon' => 'bi-journal-text', 'route' => 'portal.cms.home'],
             ['label' => 'Articles', 'icon' => 'bi-newspaper', 'route' => 'portal.cms.articles'],
@@ -66,7 +69,7 @@
                     <ul class="dropdown-menu w-100">
                         <li>
                             <a class="dropdown-item d-flex align-items-center gap-2"
-                                href="{{ route('portal.profile') }}">
+                                href="{{ route('portal.profile.index') }}">
                                 <i class="bi bi-person"></i>
                                 Profile
                             </a>

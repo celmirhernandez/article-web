@@ -72,8 +72,8 @@
                     </button>
                     <ul class="dropdown-menu w-100 shadow-sm">
                         <li>
-                            <a class="dropdown-item d-flex align-items-center gap-2 {{ request()->routeIs('backoffice.profile') ? 'active' : '' }}"
-                                href="{{ route('backoffice.profile') }}">
+                            <a class="dropdown-item d-flex align-items-center gap-2 {{ request()->routeIs('backoffice.profile.*') ? 'active' : '' }}"
+                                href="{{ route('backoffice.profile.index') }}">
                                 <i class="bi bi-person"></i>
                                 Profile
                             </a>

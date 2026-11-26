@@ -3,8 +3,8 @@
 namespace App\Laravel\Controllers\BackOffice;
 
 use App\Laravel\Models\Admin;
-use App\Laravel\Requests\BackOffice\AdminCreateRequest;
 use App\Laravel\Requests\BackOffice\AdminUpdateRequest;
+use App\Laravel\Requests\BackOffice\PasswordUpdateRequest;
 use App\Laravel\Requests\PageRequest;
 
 class AdminManagementController extends Controller
@@ -16,7 +16,11 @@ class AdminManagementController extends Controller
 
     public function index(PageRequest $request)
     {
-        $this->data['records'] = Admin::whereKeyNot(auth()->id())->paginate(10);
+        $this->data['show_deleted'] = $request->boolean('trashed');
+
+        $this->data['records'] = $this->data['show_deleted']
+            ? Admin::onlyTrashed()->paginate(10)->withQueryString()
+            : Admin::whereKeyNot(auth('admin')->id())->paginate(10)->withQueryString();
 
         return view('backoffice.admin-management.index', $this->data);
     }
@@ -37,30 +41,6 @@ class AdminManagementController extends Controller
         return view('backoffice.admin-management.show', $this->data);
     }
 
-    /* public function store(AdminCreateRequest $request)
-    {
-        $validated = $request->validated();
-
-        try {
-            $admin = new Admin;
-            $admin->name = strtoupper($validated['name']);
-            $admin->username = strtolower($validated['username']);
-            $admin->email = strtolower($validated['email']);
-            $admin->password = $validated['password'];
-            $admin->save();
-
-            session()->flash('notification-status', 'success');
-            session()->flash('notification-msg', 'Administrator was successfully created.');
-
-            return redirect()->route('backoffice.admins.index');
-        } catch (\Exception $e) {
-            session()->flash('notification-status', 'danger');
-            session()->flash('notification-msg', 'Server Error. Try again later.');
-
-            return redirect()->route('backoffice.admins.create')->withInput();
-        }
-    } */
-
     public function update(AdminUpdateRequest $request, $id = null)
     {
         try {
@@ -68,11 +48,6 @@ class AdminManagementController extends Controller
             $admin->name = $request->input('name');
             $admin->username = $request->input('username');
             $admin->email = $request->input('email');
-
-            if (filled($validated['password'] ?? null)) {
-                $admin->password = $request->input('password');
-            }
-
             $admin->save();
 
             session()->flash('notification-status', 'success');
@@ -87,11 +62,50 @@ class AdminManagementController extends Controller
         }
     }
 
+    public function update_password(PasswordUpdateRequest $request, $id = null)
+    {
+        try {
+            $admin = Admin::findOrFail($id);
+            $admin->password = $request->input('password');
+            $admin->save();
+
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', 'Administrator password was successfully updated.');
+
+            return redirect()->route('backoffice.admins.edit', $admin->id);
+        } catch (\Exception $e) {
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'Server Error. Try again later.');
+
+            return redirect()->back()->withInput();
+        }
+    }
+
+    public function restore($id)
+    {
+        try {
+            $admin = Admin::onlyTrashed()->findOrFail($id);
+            $admin->restore();
+
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', 'Administrator was successfully restored.');
+
+            return redirect()->route('backoffice.admins.index', ['trashed' => 1]);
+        } catch (\Exception $e) {
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'Server Error. Try again later.');
+
+            return redirect()->back();
+        }
+    }
+
     public function destroy($id)
     {
-        if ($id === auth()->id()) {
+        if ((int) $id === (int) auth('admin')->id()) {
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Error. Cannot delete your own account');
+
+            return redirect()->back();
         }
 
         $admin = Admin::findOrFail($id);
@@ -103,7 +117,6 @@ class AdminManagementController extends Controller
 
             return redirect()->route('backoffice.admins.index');
         } catch (\Exception $e) {
-            dd($e->getMessage());
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Server Error. Try again later.');
 

@@ -3,6 +3,7 @@
 namespace App\Laravel\Controllers\BackOffice;
 
 use App\Laravel\Models\User;
+use App\Laravel\Requests\BackOffice\PasswordUpdateRequest;
 use App\Laravel\Requests\BackOffice\UserCreateRequest;
 use App\Laravel\Requests\BackOffice\UserUpdateRequest;
 use App\Laravel\Requests\PageRequest;
@@ -16,7 +17,11 @@ class UserManagementController extends Controller
 
     public function index(PageRequest $request)
     {
-        $this->data['records'] = User::paginate(10);
+        $this->data['show_deleted'] = $request->boolean('trashed');
+
+        $this->data['records'] = $this->data['show_deleted']
+            ? User::onlyTrashed()->paginate(10)->withQueryString()
+            : User::paginate(10)->withQueryString();
 
         return view('backoffice.user-management.index', $this->data);
     }
@@ -72,12 +77,8 @@ class UserManagementController extends Controller
         try {
             $user = User::findOrFail($id);
             $user->name = $request->input('name');
+            $user->username = $request->input('username');
             $user->email = $request->input('email');
-
-            if (filled($validated['password'] ?? null)) {
-                $user->password = $request->input('password');
-            }
-
             $user->save();
 
             session()->flash('notification-status', 'success');
@@ -92,12 +93,45 @@ class UserManagementController extends Controller
         }
     }
 
+    public function update_password(PasswordUpdateRequest $request, $id = null)
+    {
+        try {
+            $user = User::findOrFail($id);
+            $user->password = $request->input('password');
+            $user->save();
+
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', 'User password was successfully updated.');
+
+            return redirect()->route('backoffice.users.edit', $user->id);
+        } catch (\Exception $e) {
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'Server Error. Try again later.');
+
+            return redirect()->back()->withInput();
+        }
+    }
+
+    public function restore($id)
+    {
+        try {
+            $user = User::onlyTrashed()->findOrFail($id);
+            $user->restore();
+
+            session()->flash('notification-status', 'success');
+            session()->flash('notification-msg', 'User was successfully restored.');
+
+            return redirect()->route('backoffice.users.index', ['trashed' => 1]);
+        } catch (\Exception $e) {
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'Server Error. Try again later.');
+
+            return redirect()->back();
+        }
+    }
+
     public function destroy($id)
     {
-        if ($id === auth()->id()) {
-            session()->flash('notification-status', 'danger');
-            session()->flash('notification-msg', 'Error. Cannot delete your own account');
-        }
         $user = User::findOrFail($id);
 
         try {
@@ -107,7 +141,6 @@ class UserManagementController extends Controller
 
             return redirect()->route('backoffice.users.index');
         } catch (\Exception $e) {
-            dd($e->getMessage());
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Server Error. Try again later.');
 

@@ -10,13 +10,6 @@ class Article extends Model
     use SoftDeletes;
 
     /**
-     * Enable soft delete in table
-     *
-     * @var bool
-     */
-    protected $softDelete = true;
-
-    /**
      * The database table used by the model.
      *
      * @var string
@@ -28,7 +21,13 @@ class Article extends Model
      *
      * @var array
      */
-    protected $fillable = [];
+    protected $fillable = [
+        'title',
+        'excerpts',
+        'description',
+        'image_path',
+        'user_id',
+    ];
 
     /**
      * The attributes excluded from the model's JSON form.
@@ -43,11 +42,6 @@ class Article extends Model
      * @var array
      */
     protected $appends = [];
-
-    public function getDirectoryAttribute($value)
-    {
-        return str_replace(env('AWS_S3_URL'), env('AWS_S3_CDN'), $value);
-    }
 
     public function user()
     {

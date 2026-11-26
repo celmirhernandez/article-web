@@ -3,6 +3,7 @@
 namespace App\Laravel\Requests\BackOffice;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AdminUpdateRequest extends FormRequest
 {
@@ -34,10 +35,22 @@ class AdminUpdateRequest extends FormRequest
      */
     public function rules()
     {
+        $adminId = $this->route('id');
+
         return [
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'username' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('admins', 'email')->ignore($adminId),
+            ],
+            'username' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('admins', 'username')->ignore($adminId),
+            ],
         ];
     }
 

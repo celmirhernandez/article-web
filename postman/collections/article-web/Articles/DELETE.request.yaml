@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{articles_delete_url}}/1"
+method: POST
+order: 4000

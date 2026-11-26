@@ -4,7 +4,7 @@
 <head>
     @include('web._components.metas')
     @include('web._components.styles')
-    @include('web._components.scripts')
+
     @include('web._components.fonts')
     {{-- @stack('head') --}}
 
@@ -25,6 +25,8 @@
     <footer>
         @include('web._components.footer')
     </footer>
+
+    @include('web._components.scripts')
 </body>
 
 </html>

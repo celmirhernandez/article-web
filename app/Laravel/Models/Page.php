@@ -47,13 +47,13 @@ class Page extends Model
      */
     protected $appends = [];
 
-    public function getDirectoryAttribute($value)
-    {
-        return str_replace(env('AWS_S3_URL'), env('AWS_S3_CDN'), $value);
-    }
+    /*  public function getDirectoryAttribute($value)
+     {
+         return str_replace(env('AWS_S3_URL'), env('AWS_S3_CDN'), $value);
+     }
 
-    public function user()
-    {
-        return $this->belongsTo('App\Laravel\Models\User', 'user_id', 'id');
-    }
+     public function user()
+     {
+         return $this->belongsTo('App\Laravel\Models\User', 'user_id', 'id');
+     } */
 }

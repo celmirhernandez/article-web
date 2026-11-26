@@ -1,7 +1,5 @@
 @extends('web._layouts.main')
 
-@include('web._components.styles.articles-style')
-
 @section('page-style')
     <style>
         .article-title {
@@ -18,6 +16,7 @@
             flex-direction: column;
             align-items: flex-start;
             gap: 1rem;
+            margin-top: 1.75rem;
             margin-bottom: 1.75rem;
             padding-bottom: 1.25rem;
             border-bottom: 1px solid #00105B;
@@ -106,6 +105,10 @@
             text-decoration: underline;
         }
 
+        .article-section {
+            margin top: 1.5rem;
+        }
+
         .article-masthead-meta {
             display: flex;
             align-items: center;
@@ -143,7 +146,6 @@
         <div class="container">
             <div class="article-masthead-meta">
                 <span>{{ $website_name }}</span>
-                <span class="masthead-meta-date">November 2026</span>
             </div>
         </div>
     </section>
@@ -152,13 +154,13 @@
         <div class="row g-4">
             <div class="col-lg-8">
                 <header class="article-head">
+                    <h1 class="article-title">
+                        {{ $article['title'] }}
+                    </h1>
                     <div class="article-meta">
                         <span>{{ $article['category'] }}</span>
                         <span>{{ $article['date'] }}</span>
                     </div>
-                    <h1 class="article-title">
-                        {{ $article['title'] }}
-                    </h1>
                     <p class="mb-0 text-secondary">
                         {{ $article['excerpt'] ?? 'An in-depth look at the stories, ideas, and developments shaping our world today.' }}
                     </p>

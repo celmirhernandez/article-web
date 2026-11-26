@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{dev_url}}/auth/refresh-token"
+method: POST
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: "var jsonData = JSON.parse(responseBody);\r
+
+      postman.setEnvironmentVariable('token', jsonData.token);"
+    language: text/javascript
+order: 4000

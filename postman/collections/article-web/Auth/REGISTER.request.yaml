@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{dev_url}}/auth/register"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: text
+      key: name
+      value: Tester
+      description: ""
+      disabled: false
+    - type: text
+      key: email
+      value: test@gmail.com
+      description: ""
+      disabled: false
+    - type: text
+      key: username
+      value: test
+      description: ""
+      disabled: false
+    - type: text
+      key: password
+      value: Aa@12345
+      description: ""
+      disabled: false
+    - type: text
+      key: password_confirmation
+      value: Aa@12345
+      description: ""
+      disabled: false
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });"
+    language: text/javascript
+order: 2000

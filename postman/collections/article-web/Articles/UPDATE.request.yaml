@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{articles_edit_url}}/1"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\" : \"TEST\",\r
+
+    \    \"description\" : \"TEST\"\r
+
+    }"
+order: 3000

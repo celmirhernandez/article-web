@@ -4,7 +4,6 @@
         <div class="container">
             <div class="masthead-meta">
                 <span>{{ $website_name }}</span>
-                <span class="masthead-meta-date">November 2026</span>
             </div>
             <div class="row g-4 g-lg-5 align-items-center masthead-body">
                 <div class="col-lg-7">
@@ -572,8 +571,8 @@
         }
 
         /* =====================================
-                                                                                                                                                                                                                                                                                                                       EDITOR'S NOTE STRIP
-                                                                                                                                                                                                                                                                                                                    ===================================== */
+                                                                                                                                                                                                                                                                                                                           EDITOR'S NOTE STRIP
+                                                                                                                                                                                                                                                                                                                        ===================================== */
 
         .articles-note {
             padding-bottom: 0;
@@ -608,8 +607,8 @@
         }
 
         /* =====================================
-                                                                                                                                                                                                                                                                                                                       RESPONSIVE
-                                                                                                                                                                                                                                                                                                                    ===================================== */
+                                                                                                                                                                                                                                                                                                                           RESPONSIVE
+                                                                                                                                                                                                                                                                                                                        ===================================== */
 
         @media (max-width: 991.98px) {
             .masthead-cover {

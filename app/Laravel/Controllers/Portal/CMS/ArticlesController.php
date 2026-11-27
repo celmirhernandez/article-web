@@ -9,6 +9,8 @@ class ArticlesController extends MainController
 {
     public function index(PageRequest $request)
     {
+        $this->currentPage('articles');
+
         return view('portal.cms.articles', $this->data);
     }
 }

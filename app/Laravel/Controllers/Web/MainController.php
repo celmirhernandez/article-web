@@ -2,6 +2,9 @@
 
 namespace App\Laravel\Controllers\Web;
 
+use App\Laravel\Models\Article;
+use App\Laravel\Models\Page;
+use App\Laravel\Models\User;
 use App\Laravel\Requests\PageRequest;
 
 class MainController extends Controller
@@ -11,8 +14,11 @@ class MainController extends Controller
         $this->data['website_name'] = 'The Blogs';
     }
 
-    public function index(PageRequest $request)
+    public function index(PageRequest $request, ?string $username = null)
     {
+        $user = $this->siteUser($username);
+        $this->setSiteData($user);
+
         $article_topics = [
             'Technology',
             'Lifestyle',
@@ -23,6 +29,12 @@ class MainController extends Controller
         ];
 
         $this->data['page_title'] = 'Homepage';
+
+        $page = $user ? $this->sitePage($user, 'home') : null;
+        $sections = $page?->sections ?? collect();
+
+        $this->data['sections'] = $sections;
+        $this->data['section_articles'] = $this->sectionArticles($page, $user);
 
         $this->data['home_images'] = [
             'assets/images/home-image-1.jpg',
@@ -76,9 +88,15 @@ class MainController extends Controller
         return view('web.home', $this->data);
     }
 
-    public function about(PageRequest $request)
+    public function about(PageRequest $request, ?string $username = null)
     {
-        $this->data['page_title'] = 'Homepage';
+        $user = $this->siteUser($username);
+        $this->setSiteData($user);
+
+        $this->data['page_title'] = 'About Us';
+        $this->data['page'] = $page = $this->sitePage($user, 'about');
+        $this->data['sections'] = $page?->sections ?? collect();
+        $this->data['section_articles'] = $this->sectionArticles($page, $user);
         $this->data['employees'] = [];
         for ($i = 0; $i < 8; $i++) {
             $this->data['employees'][] = [
@@ -90,15 +108,24 @@ class MainController extends Controller
         return view('web.about', $this->data);
     }
 
-    public function contact(PageRequest $request)
+    public function contact(PageRequest $request, ?string $username = null)
     {
+        $user = $this->siteUser($username);
+        $this->setSiteData($user);
+
         $this->data['page_title'] = 'Contact Us';
+        $this->data['page'] = $page = $this->sitePage($user, 'contact');
+        $this->data['sections'] = $page?->sections ?? collect();
+        $this->data['section_articles'] = $this->sectionArticles($page, $user);
 
         return view('web.contact', $this->data);
     }
 
-    public function articles(PageRequest $request)
+    public function articles(PageRequest $request, ?string $username = null)
     {
+        $user = $this->siteUser($username);
+        $this->setSiteData($user);
+
         $article_topics = [
             'Technology',
             'Lifestyle',
@@ -109,6 +136,9 @@ class MainController extends Controller
         ];
 
         $this->data['page_title'] = 'Articles';
+        $this->data['page'] = $page = $this->sitePage($user, 'articles');
+        $this->data['sections'] = $page?->sections ?? collect();
+        $this->data['section_articles'] = $this->sectionArticles($page, $user);
         $this->data['carousel_articles'] = [];
         $this->data['body_articles'] = [];
         $this->data['sidebar_articles'] = [];
@@ -158,8 +188,11 @@ class MainController extends Controller
         return view('web.articles', $this->data);
     }
 
-    public function article(PageRequest $request)
+    public function article(PageRequest $request, ?string $username = null, ?string $slug = null)
     {
+        $user = $this->siteUser($username);
+        $this->setSiteData($user);
+
         $article_topics = [
             'Technology',
             'Lifestyle',
@@ -170,23 +203,89 @@ class MainController extends Controller
         ];
         $this->data['page_title'] = 'Some Article';
         $this->data['sidebar_articles'] = [];
-        $this->data['article'] = [
-            'title' => fake()->unique()->words(2, true),
-            'image' => 'assets/images/article_images/'.fake()->numberBetween(1, 11).'.jpg',
-            'category' => collect($article_topics)->random(),
-            'date' => fake()->dateTimeBetween('-1 years', 'now')->format('F d, Y'),
-            'excerpt' =>  fake()->sentences(2, true)
-        ];
-        for ($i = 0; $i < 8; $i++) {
-            $this->data['sidebar_articles'][] = [
+        $this->data['articles_url'] = $user
+            ? route('web.user.articles', ['username' => $user->username])
+            : route('web.articles');
+
+        if ($user && $slug) {
+            $article = Article::ownedBy($user->id)->where('slug', $slug)->firstOrFail();
+
+            $this->data['page_title'] = $article->title;
+            $this->data['article'] = [
+                'title' => $article->title,
+                'image' => $article->image_path,
+                'category' => $article->category ?: 'Article',
+                'date' => $article->created_at?->format('F d, Y'),
+                'excerpt' => $article->excerpts,
+                'description' => $article->description,
+            ];
+
+            $this->data['sidebar_articles'] = Article::ownedBy($user->id)
+                ->whereKeyNot($article->getKey())
+                ->latest()
+                ->limit(5)
+                ->get()
+                ->map(fn (Article $sidebarArticle) => [
+                    'title' => $sidebarArticle->title,
+                    'excerpt' => $sidebarArticle->excerpts,
+                    'image' => $sidebarArticle->image_path,
+                    'category' => $sidebarArticle->category ?: 'Article',
+                    'read_time' => max(1, (int) ceil(str_word_count(strip_tags((string) $sidebarArticle->description)) / 200)).' min read.',
+                    'url' => route('web.user.article', [
+                        'username' => $user->username,
+                        'slug' => $sidebarArticle->slug,
+                    ]),
+                ]);
+        } else {
+            $this->data['article'] = [
                 'title' => fake()->unique()->words(2, true),
-                'excerpt' => fake()->unique()->sentences(1, true),
                 'image' => 'assets/images/article_images/'.fake()->numberBetween(1, 11).'.jpg',
                 'category' => collect($article_topics)->random(),
-                'read_time' => fake()->numberBetween(1, 5).' min read.',
+                'date' => fake()->dateTimeBetween('-1 years', 'now')->format('F d, Y'),
+                'excerpt' => fake()->sentences(2, true),
             ];
+
+            for ($i = 0; $i < 8; $i++) {
+                $this->data['sidebar_articles'][] = [
+                    'title' => fake()->unique()->words(2, true),
+                    'excerpt' => fake()->unique()->sentences(1, true),
+                    'image' => 'assets/images/article_images/'.fake()->numberBetween(1, 11).'.jpg',
+                    'category' => collect($article_topics)->random(),
+                    'read_time' => fake()->numberBetween(1, 5).' min read.',
+                ];
+            }
         }
 
         return view('web.article', $this->data);
+    }
+
+    protected function sectionArticles(?Page $page, ?User $user)
+    {
+        $ids = $page?->sections->pluck('content.article_id')->filter()->unique() ?? collect();
+
+        return Article::ownedBy($user?->id)
+            ->whereIn('id', $ids)
+            ->get()
+            ->keyBy('id');
+    }
+
+    protected function siteUser(?string $username): ?User
+    {
+        return $username ? User::where('username', $username)->firstOrFail() : null;
+    }
+
+    protected function setSiteData(?User $user): void
+    {
+        $this->data['site_username'] = $user?->username;
+        $this->data['site_user_id'] = $user?->id;
+        $this->data['website_name'] = $user?->name ?? 'The Blogs';
+    }
+
+    protected function sitePage(?User $user, string $slug): ?Page
+    {
+        return Page::ownedBy($user?->id)
+            ->with(['sections' => fn ($query) => $query->visible()->ordered()])
+            ->where('slug', $slug)
+            ->first();
     }
 }

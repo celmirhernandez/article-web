@@ -1,9 +1,9 @@
 @php
     $footer_links = [
-        'web.home' => 'Home',
-        'web.articles' => 'Articles',
-        'web.about' => 'About Us',
-        'web.contact' => 'Contact',
+        'home' => 'Home',
+        'articles' => 'Articles',
+        'about' => 'About Us',
+        'contact' => 'Contact',
     ];
 
     $social_links = [
@@ -105,7 +105,7 @@
     <div class="container editorial-footer__inner">
         <div class="row g-4 g-lg-5">
             <div class="col-lg-6">
-                <a class="editorial-footer__brand" href="{{ route('web.home') }}">
+                <a class="editorial-footer__brand" href="{{ site_route($site_username ?? null, 'home') }}">
                     {{ $website_name }}
                 </a>
                 <p class="editorial-footer__description">
@@ -117,9 +117,9 @@
             <div class="col-6 col-md-3 col-lg-2">
                 <h2 class="editorial-footer__heading">Explore</h2>
                 <ul class="editorial-footer__links">
-                    @foreach ($footer_links as $route => $label)
+                    @foreach ($footer_links as $page => $label)
                         <li>
-                            <a href="{{ route($route) }}">{{ $label }}</a>
+                            <a href="{{ site_route($site_username ?? null, $page) }}">{{ $label }}</a>
                         </li>
                     @endforeach
                 </ul>

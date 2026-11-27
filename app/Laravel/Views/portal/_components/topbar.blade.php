@@ -11,7 +11,7 @@
 
     <p class="portal-topbar__title mb-0">{{ $page_title ?? 'Member Portal' }}</p>
 
-    <a class="portal-topbar__journal" href="{{ route('web.home') }}">
+    <a class="portal-topbar__journal" href="{{ site_route(auth('web')->user()?->username, 'home') }}">
         The Journal <span aria-hidden="true">&rarr;</span>
     </a>
 </header>

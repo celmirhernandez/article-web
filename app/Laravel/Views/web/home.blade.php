@@ -1,6 +1,16 @@
 @extends('web._layouts.main')
 @section('content')
     <div class="home-page">
+        @if ($site_username)
+            @foreach ($sections as $section)
+                @include(\App\Laravel\Models\PageSection::publicView($section->type), [
+                    'section' => $section,
+                    'article' => $section_articles[$section->content['article_id'] ?? null] ?? null,
+                    'site_username' => $site_username ?? null,
+                    'site_user_id' => $site_user_id ?? null,
+                ])
+            @endforeach
+        @else
         <section class="home-hero" aria-labelledby="home-hero-title">
             <img src="{{ asset($home_hero['image']) }}" class="home-hero__media" width="3840" height="2160"
                 fetchpriority="high">
@@ -28,7 +38,6 @@
                 </div>
             </div>
         </section>
-
 
         <section class="home-section home-trending" aria-labelledby="trending-title">
             <div class="container">
@@ -226,6 +235,7 @@
                 </div>
             </div>
         </section>
+        @endif
     </div>
 @endsection
 

@@ -311,10 +311,12 @@
         <div class="editorial-sidebar__picks">
             @foreach ($sidebar_articles as $article)
                 <article class="editorial-sidebar__pick">
-                    <a href="{{ route('web.article') }}" class="editorial-sidebar__pick-link">
-                        <div class="editorial-sidebar__thumb">
-                            <img src="{{ asset($article['image']) }}" width="96" height="72" loading="lazy">
-                        </div>
+                    <a href="{{ $article['url'] ?? route('web.article') }}" class="editorial-sidebar__pick-link">
+                        @if (filled($article['image'] ?? null))
+                            <div class="editorial-sidebar__thumb">
+                                <img src="{{ asset($article['image']) }}" width="96" height="72" loading="lazy">
+                            </div>
+                        @endif
                         <div class="editorial-sidebar__pick-body">
                             <h3 class="editorial-sidebar__pick-title">
                                 {{ $article['title'] }}
@@ -339,7 +341,7 @@
         <ul class="editorial-sidebar__topics">
             @foreach (['Technology', 'Lifestyle', 'Business', 'Culture', 'Education', 'Innovation', 'Travel', 'Perspectives'] as $topic)
                 <li>
-                    <a href="{{ route('web.articles') }}">{{ $topic }}</a>
+                    <a href="{{ $articles_url ?? route('web.articles') }}">{{ $topic }}</a>
                 </li>
             @endforeach
         </ul>
@@ -351,7 +353,7 @@
         <ul class="editorial-sidebar__archive">
             @foreach ([['2026-11', 'November 2026'], ['2026-10', 'October 2026'], ['2026-09', 'September 2026'], ['2026-08', 'August 2026'], ['2026-07', 'July 2026']] as [$value, $label])
                 <li>
-                    <a href="{{ route('web.articles') }}">
+                    <a href="{{ $articles_url ?? route('web.articles') }}">
                         <time datetime="{{ $value }}">{{ $label }}</time>
                         <span class="editorial-sidebar__archive-arrow" aria-hidden="true">→</span>
                     </a>

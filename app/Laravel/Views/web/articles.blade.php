@@ -1,5 +1,19 @@
 @extends('web._layouts.main')
 @section('content')
+    @if ($site_username)
+        @if ($sections->isNotEmpty())
+            <div class="home-page">
+                @foreach ($sections as $section)
+                    @include(\App\Laravel\Models\PageSection::publicView($section->type), [
+                        'section' => $section,
+                        'article' => $section_articles[$section->content['article_id'] ?? null] ?? null,
+                        'site_username' => $site_username,
+                        'site_user_id' => $site_user_id,
+                    ])
+                @endforeach
+            </div>
+        @endif
+    @else
     <section class="articles-masthead">
         <div class="container">
             <div class="masthead-meta">
@@ -125,6 +139,7 @@
     <hr class="mx-5">
 
     @include('web._components.body-articles')
+    @endif
 @endsection
 
 @section('page-style')

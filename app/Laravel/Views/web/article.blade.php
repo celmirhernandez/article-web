@@ -142,6 +142,13 @@
 @endsection
 
 @section('content')
+    @php
+        $articleImage = $article['image'] ?? null;
+        $articleImageUrl = $articleImage
+            ? (filter_var($articleImage, FILTER_VALIDATE_URL) ? $articleImage : asset($articleImage))
+            : null;
+    @endphp
+
     <section class="articles-masthead">
         <div class="container">
             <div class="article-masthead-meta">
@@ -165,17 +172,23 @@
                         {{ $article['excerpt'] ?? 'An in-depth look at the stories, ideas, and developments shaping our world today.' }}
                     </p>
                 </header>
-                {{-- Featured Image --}}
-                <figure class="mb-0">
-                    <img src="{{ $article['image'] ?? 'https://placehold.co/1200x675/e9edf5/00105B?text=Featured+Article' }}"
-                        class="article-featured-image" alt="{{ $article['title'] }}">
-
-                </figure>
+                @if ($articleImageUrl)
+                    <figure class="mb-0">
+                        <img src="{{ $articleImageUrl }}"
+                            class="article-featured-image" alt="{{ $article['title'] }}">
+                    </figure>
+                @endif
 
                 <article class="article-content">
-                    @for ($i = 0; $i < 7; $i++)
-                        <p>{{ fake()->paragraph(rand(5, 9), true) }}</p>
-                    @endfor
+                    @if (filled($article['description'] ?? null))
+                        {!! $article['description'] !!}
+                    @elseif ($site_username)
+                        <p>{{ $article['excerpt'] ?? 'An in-depth look at the stories, ideas, and developments shaping our world today.' }}</p>
+                    @else
+                        @for ($i = 0; $i < 7; $i++)
+                            <p>{{ fake()->paragraph(rand(5, 9), true) }}</p>
+                        @endfor
+                    @endif
                 </article>
             </div>
 

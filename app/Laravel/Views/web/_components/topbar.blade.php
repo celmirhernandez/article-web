@@ -1,9 +1,9 @@
 @php
     $links = [
-        'web.home' => 'Home',
-        'web.articles' => 'Articles',
-        'web.about' => 'About Us',
-        'web.contact' => 'Contact',
+        'home' => 'Home',
+        'articles' => 'Articles',
+        'about' => 'About Us',
+        'contact' => 'Contact',
     ];
 
     $accountName = auth('web')->user()?->name ?? '';
@@ -232,7 +232,7 @@
 
 <nav class="navbar navbar-expand-lg editorial-navbar sticky-lg-top" aria-label="Main navigation">
     <div class="container-fluid">
-        <a class="navbar-brand editorial-navbar-brand" href="{{ route('web.home') }}">
+        <a class="navbar-brand editorial-navbar-brand" href="{{ site_route($site_username ?? null, 'home') }}">
             {{ $website_name }}
         </a>
         <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
@@ -241,10 +241,14 @@
         </button>
         <div class="collapse navbar-collapse" id="mainNavbar">
             <ul class="navbar-nav editorial-navbar__links mx-lg-auto">
-                @foreach ($links as $route => $label)
+                @foreach ($links as $page => $label)
+                    @php
+                        $active = request()->routeIs('web.'.$page, 'web.user.'.$page);
+                    @endphp
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs($route) ? 'active' : '' }}" href="{{ route($route) }}"
-                            {{ request()->routeIs($route) ? 'aria-current=page' : '' }}>
+                        <a class="nav-link {{ $active ? 'active' : '' }}"
+                            href="{{ site_route($site_username ?? null, $page) }}"
+                            {{ $active ? 'aria-current=page' : '' }}>
                             {{ $label }}
                         </a>
                     </li>

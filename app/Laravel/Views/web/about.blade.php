@@ -3,6 +3,20 @@
 
 
 @section('content')
+    @if ($site_username)
+        @if ($sections->isNotEmpty())
+            <div class="home-page">
+                @foreach ($sections as $section)
+                    @include(\App\Laravel\Models\PageSection::publicView($section->type), [
+                        'section' => $section,
+                        'article' => $section_articles[$section->content['article_id'] ?? null] ?? null,
+                        'site_username' => $site_username,
+                        'site_user_id' => $site_user_id,
+                    ])
+                @endforeach
+            </div>
+        @endif
+    @else
     {{-- HERO --}}
     <section class="about-hero position-relative overflow-hidden">
         <img src="{{ asset('assets/images/about-us-image-1.jpg') }}" alt="About us" class="about-hero-image">
@@ -81,6 +95,7 @@
             </div>
         </div>
     </section>
+    @endif
 @endsection
 
 @section('page-style')

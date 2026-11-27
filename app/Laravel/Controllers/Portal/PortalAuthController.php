@@ -60,6 +60,8 @@ class PortalAuthController extends Controller
             $user->username = $request->input('username');
             $user->save();
 
+            $user->provisionPages();
+
             DB::commit();
 
             session()->flash('notification-status', 'success');

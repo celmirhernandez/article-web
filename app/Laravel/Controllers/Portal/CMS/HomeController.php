@@ -9,6 +9,8 @@ class HomeController extends MainController
 {
     public function index(PageRequest $request)
     {
+        $this->currentPage('home');
+
         return view('portal.cms.home', $this->data);
     }
 }

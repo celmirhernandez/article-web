@@ -2,27 +2,24 @@
 
 namespace App\Laravel\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Article extends Model
 {
     use SoftDeletes;
 
     /**
-     * The database table used by the model.
-     *
-     * @var string
-     */
-    protected $table = 'articles';
-
-    /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'title',
+        'slug',
+        'category',
         'excerpts',
         'description',
         'image_path',
@@ -30,21 +27,56 @@ class Article extends Model
     ];
 
     /**
-     * The attributes excluded from the model's JSON form.
+     * The attributes that should be hidden for serialization.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = [];
 
-    /**
-     * The attributes that created within the model.
-     *
-     * @var array
-     */
-    protected $appends = [];
+    protected static function booted(): void
+    {
+        static::saving(function (Article $article) {
+            if (blank($article->slug)) {
+                $article->slug = $article->generateUniqueSlug();
+            }
+        });
+    }
 
     public function user()
     {
-        return $this->belongsTo('App\Laravel\Models\User', 'user_id', 'id');
+        return $this->belongsTo(User::class);
+    }
+
+    public function scopeOwnedBy(Builder $query, ?int $userId): Builder
+    {
+        return is_null($userId)
+            ? $query->whereNull('user_id')
+            : $query->where('user_id', $userId);
+    }
+
+    protected function generateUniqueSlug(): string
+    {
+        $base = Str::limit(Str::slug((string) $this->title) ?: 'article', 240, '');
+        $slug = $base;
+        $suffix = 2;
+
+        while ($this->slugExists($slug)) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return $slug;
+    }
+
+    protected function slugExists(string $slug): bool
+    {
+        $query = static::withTrashed()->where('slug', $slug);
+
+        if ($this->exists) {
+            $query->whereKeyNot($this->getKey());
+        }
+
+        return is_null($this->user_id)
+            ? $query->whereNull('user_id')->exists()
+            : $query->where('user_id', $this->user_id)->exists();
     }
 }

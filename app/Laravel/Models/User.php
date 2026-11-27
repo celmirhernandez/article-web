@@ -28,6 +28,7 @@ class User extends Authenticatable implements JWTSubject
         'name',
         'username',
         'email',
+        'avatar_path',
         'password',
     ];
 
@@ -56,6 +57,21 @@ class User extends Authenticatable implements JWTSubject
         return [
             'iss' => env('JWT_ISSUER'),
         ];
+    }
+
+    public function pages()
+    {
+        return $this->hasMany(Page::class);
+    }
+
+    public function articles()
+    {
+        return $this->hasMany(Article::class);
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar_path ? asset($this->avatar_path) : null;
     }
 
     protected static function newFactory()

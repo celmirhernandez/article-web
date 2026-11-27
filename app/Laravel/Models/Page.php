@@ -2,6 +2,7 @@
 
 namespace App\Laravel\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -10,43 +11,38 @@ class Page extends Model
     use SoftDeletes;
 
     /**
-     * The database table used by the model.
-     *
-     * @var string
-     */
-    protected $table = 'pages';
-
-    /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
+        'user_id',
+        'slug',
         'title',
         'content',
     ];
 
     /**
-     * The attributes excluded from the model's JSON form.
+     * The attributes that should be hidden for serialization.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = [];
 
-    /**
-     * The attributes that created within the model.
-     *
-     * @var array
-     */
-    protected $appends = [];
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
-    /*  public function getDirectoryAttribute($value)
-     {
-         return str_replace(env('AWS_S3_URL'), env('AWS_S3_CDN'), $value);
-     }
+    public function sections()
+    {
+        return $this->hasMany(PageSection::class)->orderBy('position');
+    }
 
-     public function user()
-     {
-         return $this->belongsTo('App\Laravel\Models\User', 'user_id', 'id');
-     } */
+    public function scopeOwnedBy(Builder $query, ?int $userId): Builder
+    {
+        return is_null($userId)
+            ? $query->whereNull('user_id')
+            : $query->where('user_id', $userId);
+    }
 }

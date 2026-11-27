@@ -13,8 +13,8 @@ class ArticlesController extends MainController
         $this->data['show_deleted'] = $request->boolean('trashed');
 
         $this->data['articles'] = $this->data['show_deleted']
-            ? Article::onlyTrashed()->with('user')->orderBy('id', 'desc')->paginate(10)->withQueryString()
-            : Article::with('user')->orderBy('id', 'desc')->paginate(10)->withQueryString();
+            ? Article::ownedBy(auth('web')->id())->onlyTrashed()->with('user')->orderBy('id', 'desc')->paginate(10)->withQueryString()
+            : Article::ownedBy(auth('web')->id())->with('user')->orderBy('id', 'desc')->paginate(10)->withQueryString();
 
         return view('portal.articles.index', $this->data);
     }
@@ -26,14 +26,14 @@ class ArticlesController extends MainController
 
     public function show(PageRequest $request, $id = null)
     {
-        $this->data['article'] = Article::with('user')->findOrFail($id);
+        $this->data['article'] = Article::ownedBy(auth('web')->id())->with('user')->findOrFail($id);
 
         return view('portal.articles.show', $this->data);
     }
 
     public function edit(PageRequest $request, $id = null)
     {
-        $this->data['article'] = Article::findOrFail($id);
+        $this->data['article'] = Article::ownedBy(auth('web')->id())->findOrFail($id);
 
         return view('portal.articles.edit', $this->data);
     }
@@ -73,7 +73,7 @@ class ArticlesController extends MainController
 
     public function update(PageRequest $request, $id = null)
     {
-        $article = Article::findOrFail($id);
+        $article = Article::ownedBy(auth('web')->id())->findOrFail($id);
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -106,8 +106,9 @@ class ArticlesController extends MainController
 
     public function restore($id)
     {
+        $article = Article::ownedBy(auth('web')->id())->onlyTrashed()->findOrFail($id);
+
         try {
-            $article = Article::onlyTrashed()->findOrFail($id);
             $article->restore();
 
             session()->flash('notification-status', 'success');
@@ -124,7 +125,7 @@ class ArticlesController extends MainController
 
     public function destroy($id)
     {
-        $article = Article::findOrFail($id);
+        $article = Article::ownedBy(auth('web')->id())->findOrFail($id);
 
         try {
             $article->delete();

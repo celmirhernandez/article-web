@@ -12,10 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('articles', function (Blueprint $table) {
-            $table->string('slug')->nullable()->unique();
+            $table->string('slug')->nullable();
             $table->string('category')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable()->change()->unique();
+            $table->unsignedBigInteger('user_id')->nullable()->change();
             $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
+            $table->unique(['user_id', 'slug']);
         });
     }
 

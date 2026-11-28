@@ -1,64 +1,62 @@
 <?php
 
-if (! function_exists('ceiling')) {
+if (!function_exists('ceiling')) {
     function ceiling($number, $significance = 1)
     {
         return (is_numeric($number) && is_numeric($significance)) ? (ceil($number / $significance) * $significance) : false;
     }
 }
 
-if (! function_exists('nice_number')) {
+if( !function_exists('nice_number') )
+{
     function nice_number($amount)
     {
-        $amount = str_replace(',', '', $amount);
-
+        $amount = str_replace(",", "", $amount);
         return number_format($amount, 0, '.', ',');
     }
 }
 
-if (! function_exists('money_db')) {
+if( !function_exists('money_db') )
+{
     function money_db($amount)
     {
-        $amount = str_replace(',', '', $amount);
-
+        $amount = str_replace(",", "", $amount);
         return (float) number_format($amount, 2, '.', '');
     }
 }
 
-if (! function_exists('money_format')) {
+if( !function_exists('money_format') )
+{
     function money_format($amount)
     {
-        $amount = str_replace(',', '', $amount);
-
+        $amount = str_replace(",", "", $amount);
         return number_format($amount, 2, '.', ',');
     }
 }
 
-if (! function_exists('get_client_ip')) {
+if (!function_exists('get_client_ip')) {
     function get_client_ip()
     {
         $client_ip = request()->header('X-Forwarded-For');
 
-        if (! $client_ip) {
+        if (!$client_ip) {
             $client_ip = request()->ip();
         }
-
         return $client_ip;
     }
 }
 
-if (! function_exists('create_filename')) {
+if (!function_exists('create_filename')) {
 
     function create_filename($extension)
     {
-        return strtolower(hash('sha256', Str::random(10)).'.'.$extension);
+        return strtolower(hash('sha256', Str::random(10)) . "." . $extension);
     }
 
 }
 
-if (! function_exists('card_issuer')) {
-    function card_issuer($cardNumber)
-    {
+if (!function_exists('card_issuer')) {
+    function card_issuer($cardNumber) {
         $cardNumber = preg_replace('/\D/', '', $cardNumber); // Remove non-digit characters
 
         if (preg_match('/^4\d{12}(\d{3})?$/', $cardNumber)) {
@@ -79,27 +77,14 @@ if (! function_exists('card_issuer')) {
     }
 }
 
-if (! function_exists('is_uuid')) {
-    function is_uuid($value)
-    {
-        return preg_match('/^[0-9a-f\-]{36}$/i', $value) ?: false;
+if (!function_exists('is_uuid')) {
+    function is_uuid($value) {
+        return preg_match('/^[0-9a-f\-]{36}$/i', $value)?:false;
     }
 }
 
-if (! function_exists('site_route')) {
-    function site_route(?string $username, string $page, array $parameters = []): string
-    {
-        if ($username) {
-            return route('web.user.'.$page, array_merge(['username' => $username], $parameters));
-        }
-
-        return route('web.'.$page, $parameters);
-    }
-}
-
-if (! function_exists('reformat_card_number')) {
-    function reformat_card_number($card_number, $card_format = '0000 0000 0000 0000')
-    {
+if (!function_exists('reformat_card_number')) {
+    function reformat_card_number($card_number,$card_format='0000 0000 0000 0000') {
         // Remove spaces from card_format to get the expected length
         $plain_format = str_replace(' ', '', $card_format);
 
@@ -116,3 +101,4 @@ if (! function_exists('reformat_card_number')) {
 
     }
 }
+

@@ -6,39 +6,16 @@ namespace App\Laravel\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
 class User extends Authenticatable implements JWTSubject
 {
-    /** @use HasFactory<UserFactory> */
+    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
 
     use Notifiable;
-    use SoftDeletes;
-
-    public const RESERVED_USERNAMES = [
-        'about',
-        'articles',
-        'article',
-        'contact',
-        'home',
-        'user',
-        'admin',
-        'login',
-        'register',
-        'logout',
-        'api',
-        'assets',
-        'uploads',
-        'cms',
-        'portal',
-        'profile',
-        'dashboard',
-        'www',
-    ];
 
     /**
      * The attributes that are mass assignable.
@@ -47,9 +24,7 @@ class User extends Authenticatable implements JWTSubject
      */
     protected $fillable = [
         'name',
-        'username',
         'email',
-        'avatar_path',
         'password',
     ];
 
@@ -78,51 +53,6 @@ class User extends Authenticatable implements JWTSubject
         return [
             'iss' => env('JWT_ISSUER'),
         ];
-    }
-
-    public function pages()
-    {
-        return $this->hasMany(Page::class);
-    }
-
-    public function articles()
-    {
-        return $this->hasMany(Article::class);
-    }
-
-    public function provisionPages(): void
-    {
-        $pages = [
-            'home' => 'Home',
-            'articles' => 'Articles',
-            'about' => 'About Us',
-            'contact' => 'Contact Us',
-        ];
-
-        foreach ($pages as $slug => $title) {
-            $page = $this->pages()->withTrashed()->firstOrNew(['slug' => $slug]);
-
-            if (! $page->exists) {
-                $page->title = $title;
-                $page->save();
-
-                continue;
-            }
-
-            if ($page->trashed()) {
-                ~$page->restore();
-            }
-
-            if (blank($page->title)) {
-                $page->title = $title;
-                $page->save();
-            }
-        }
-    }
-
-    public function getAvatarUrlAttribute(): ?string
-    {
-        return $this->avatar_path ? asset($this->avatar_path) : null;
     }
 
     protected static function newFactory()

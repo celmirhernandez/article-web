@@ -1,4 +1,0 @@
-$kind: http-request
-url: "{{article_show_url}}/1"
-method: POST
-order: 1666

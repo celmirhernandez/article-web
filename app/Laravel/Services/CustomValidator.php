@@ -53,8 +53,8 @@ class CustomValidator extends Validator {
      *
      */
     public function validateUniqueEmail($attribute,$value,$parameters){
-        $email = strtolower($value);
-        $is_unique = User::where('email',$email)->first();
+        $email = strtolower(trim($value));
+        $is_unique = User::withTrashed()->where('email',$email)->first();
         return $is_unique ? FALSE : TRUE;
     }
 

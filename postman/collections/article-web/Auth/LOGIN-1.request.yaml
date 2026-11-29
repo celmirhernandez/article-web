@@ -1,0 +1,21 @@
+$kind: http-request
+name: LOGIN
+method: POST
+url: "{{dev_url}}/auth/login"
+order: 1000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "admin@example.com",
+      "password": "password"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+        pm.environment.set('token', JSON.parse(pm.response.text()).token);
+      }
+    language: text/javascript

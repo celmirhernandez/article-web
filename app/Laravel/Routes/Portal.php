@@ -1,12 +1,17 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 $namespace = "App\Laravel\Controllers\Portal";
 
-Route::group(['as' => "web.",
+Route::group(['as' => 'portal.',
     'namespace' => $namespace,
-    'prefix' => "portal",
-    'middleware' => ["web"]
-],function() {
-    Route::get('/','MainController@index')->name('home');;
+    'prefix' => 'user',
+    'middleware' => ['web'],
+], function () {
+    require app_path('Laravel\Routes\Portal\Auth.php');
+
+    Route::group(['middleware' => ['web.auth']], function () {
+        Route::get('/', ['as' => 'index', 'uses' => 'MainController@index']);
+    });
 });

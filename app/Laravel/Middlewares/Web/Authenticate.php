@@ -37,7 +37,7 @@ class Authenticate {
         if ( !auth('web')->check() ) {
              session()->flash('notification-status', "warning");
              session()->flash('notification-msg', "Unauthorized access. Please login first.");
-            return redirect()->route('web.auth.login');
+            return redirect()->route('portal.auth.login');
         }
 
         return $next($request);

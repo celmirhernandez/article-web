@@ -6,16 +6,23 @@ namespace App\Laravel\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
 class User extends Authenticatable implements JWTSubject
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory;
 
     use Notifiable;
+    use SoftDeletes;
+
+    protected static function newFactory(): UserFactory
+    {
+        return UserFactory::new();
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -55,9 +62,9 @@ class User extends Authenticatable implements JWTSubject
         ];
     }
 
-    protected static function newFactory()
+    public function isAdmin(): bool
     {
-        return UserFactory::new();
+        return $this->role === 'admin';
     }
 
     /**

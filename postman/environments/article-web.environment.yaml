@@ -1,0 +1,6 @@
+name: article-web
+values:
+  - key: dev_url
+    value: ''
+  - key: token
+    value: ''

@@ -1,8 +1,21 @@
 <?php
 
+use App\Exceptions\Handler;
+use App\Laravel\Middlewares\EncryptCookies;
+use App\Laravel\Middlewares\PreventRequestsDuringMaintenance;
+use App\Laravel\Middlewares\TransformInput;
+use App\Laravel\Middlewares\TrimStrings;
+use App\Laravel\Middlewares\TrustProxies;
+use App\Laravel\Middlewares\VerifyCsrfToken;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\ValidatePostSize;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,29 +27,29 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
 
         $middleware->append([
-                \App\Laravel\Middlewares\TrustProxies::class,
-                \App\Laravel\Middlewares\PreventRequestsDuringMaintenance::class,
-                \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
-                \App\Laravel\Middlewares\TrimStrings::class,
-                \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
-                \App\Laravel\Middlewares\TransformInput::class,
-                \Illuminate\Session\Middleware\StartSession::class,
-                \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-            ]
-        );
+            TrustProxies::class,
+            PreventRequestsDuringMaintenance::class,
+            ValidatePostSize::class,
+            TrimStrings::class,
+            ConvertEmptyStringsToNull::class,
+            TransformInput::class,
+            StartSession::class,
+            ShareErrorsFromSession::class,
+        ]);
 
         $middleware->group('web', [
-            \App\Laravel\Middlewares\EncryptCookies::class,
-            \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            VerifyCsrfToken::class,
+            SubstituteBindings::class,
         ]);
 
         $middleware->group('api', [
-            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            SubstituteBindings::class,
         ]);
 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        \App\Exceptions\Handler::registerInExceptions($exceptions);
+        Handler::registerInExceptions($exceptions);
 
     })->create();

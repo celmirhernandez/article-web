@@ -13,6 +13,8 @@ Route::group(['as' => 'portal.',
 
     Route::group(['middleware' => ['web.auth']], function () {
         Route::get('/', ['as' => 'index', 'uses' => 'MainController@index']);
+
+        require app_path('Laravel\Routes\Portal\Profile.php');
     });
 
     Route::group(['middleware' => ['web.auth', 'web.admin']], function () {

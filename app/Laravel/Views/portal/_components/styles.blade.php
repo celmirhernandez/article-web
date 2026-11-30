@@ -17,9 +17,14 @@
     }
 
     body {
+        display: flex;
+        flex-direction: column;
         min-height: 100vh;
         margin: 0;
         background-color: var(--portal-cream);
+        color: var(--portal-ink);
+        font-family: "Source Sans 3", sans-serif;
+        font-optical-sizing: auto;
         overflow-x: hidden;
     }
 
@@ -42,25 +47,6 @@
         padding: clamp(1.75rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem);
     }
 
-    .portal-shell-footer {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.4rem 1.5rem;
-        padding: 1.2rem clamp(1rem, 4vw, 3rem);
-        border-top: 1px solid var(--portal-line);
-        background-color: var(--portal-paper);
-        color: var(--portal-muted);
-        font-size: 0.68rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-    }
-
-    .portal-shell-footer p {
-        margin: 0;
-    }
-
     @media (max-width: 576px) {
         .portal-content {
             padding: 1.5rem 1rem;
@@ -72,15 +58,6 @@
 {{-- ==================================================================================== --}}
 
 <style>
-    body {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        background-color: #FCF9EC;
-        color: #222222;
-        font-family: "Source Sans 3", sans-serif;
-    }
-
     .portal-brand {
         font-family: "Playfair Display", serif;
         font-size: 1.65rem;

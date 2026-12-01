@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Laravel\Requests\Portal;
+namespace App\Laravel\Requests\BackOffice;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

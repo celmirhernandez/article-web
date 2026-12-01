@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Laravel\Models\User;
+use App\Laravel\Models\Admin;
 use Illuminate\Database\Seeder;
 
 class AdminSeeder extends Seeder
@@ -12,15 +12,14 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::withTrashed()->updateOrCreate(
+        $admin = Admin::withTrashed()->updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'admin@example.com')],
             [
                 'name' => env('ADMIN_NAME', 'Admin'),
                 'password' => env('ADMIN_PASSWORD', 'password'),
-                'email_verified_at' => now(),
             ]
         );
 
-        $user->forceFill(['role' => 'admin', 'deleted_at' => null])->save();
+        $admin->forceFill(['deleted_at' => null])->save();
     }
 }

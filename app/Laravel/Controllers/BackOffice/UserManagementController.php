@@ -1,12 +1,11 @@
 <?php
 
-namespace App\Laravel\Controllers\Portal;
+namespace App\Laravel\Controllers\BackOffice;
 
 use App\Laravel\Models\User;
 use App\Laravel\Requests\PageRequest;
-use App\Laravel\Requests\Portal\UserManagementRequest;
+use App\Laravel\Requests\BackOffice\UserManagementRequest;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class UserManagementController extends MainController
@@ -16,7 +15,7 @@ class UserManagementController extends MainController
         $this->data['page_title'] = 'Users';
         $this->data['show_deleted'] = $request->boolean('trashed');
 
-        $query = User::query()->where('id', '!=', auth('web')->id());
+        $query = User::query();
 
         if ($this->data['show_deleted']) {
             $query->onlyTrashed();
@@ -24,7 +23,7 @@ class UserManagementController extends MainController
 
         $this->data['users'] = $query->orderBy('name')->paginate(10)->withQueryString();
 
-        return view('portal.users.index', $this->data);
+        return view('backoffice.users.index', $this->data);
     }
 
     public function create()
@@ -32,7 +31,7 @@ class UserManagementController extends MainController
         $this->data['page_title'] = 'Create user';
         $this->data['roles'] = ['user', 'admin'];
 
-        return view('portal.users.create', $this->data);
+        return view('backoffice.users.create', $this->data);
     }
 
     public function show($id)
@@ -43,11 +42,7 @@ class UserManagementController extends MainController
         $this->data['user'] = $user;
         $this->data['roles'] = ['user', 'admin'];
 
-        if ($user->trashed()) {
-            $this->data['purge'] = $this->purgeSummary($user);
-        }
-
-        return view('portal.users.show', $this->data);
+        return view('backoffice.users.show', $this->data);
     }
 
     public function store(UserManagementRequest $request)
@@ -66,10 +61,9 @@ class UserManagementController extends MainController
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'User was successfully created.');
 
-            return redirect()->route('portal.users.list');
+            return redirect()->route('backoffice.users.list');
         } catch (Throwable $exception) {
             DB::rollBack();
-            Log::error('User creation failed.', ['error' => $exception->getMessage()]);
 
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to create the user. Please try again.');
@@ -84,24 +78,17 @@ class UserManagementController extends MainController
 
         $newRole = $request->input('role', $user->role);
 
-        DB::beginTransaction();
-
         if ($newRole !== $user->role) {
-            if ((int) $user->id === (int) auth('web')->id() && $newRole !== 'admin') {
-                session()->flash('notification-status', 'danger');
-                session()->flash('notification-msg', 'You cannot remove your own administrator role.');
-
-                return redirect()->route('portal.users.show', $user->id);
-            }
-
             if ($user->role === 'admin' && $newRole !== 'admin'
                 && ! User::where('role', 'admin')->where('id', '!=', $user->id)->exists()) {
                 session()->flash('notification-status', 'danger');
                 session()->flash('notification-msg', 'The last administrator cannot be demoted.');
 
-                return redirect()->route('portal.users.show', $user->id);
+                return redirect()->route('backoffice.users.show', $user->id);
             }
         }
+
+        DB::beginTransaction();
 
         try {
             $user->name = $request->input('name');
@@ -119,13 +106,9 @@ class UserManagementController extends MainController
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'User was successfully updated.');
 
-            return redirect()->route('portal.users.show', $user->id);
+            return redirect()->route('backoffice.users.show', $user->id);
         } catch (Throwable $exception) {
             DB::rollBack();
-            Log::error('User update failed.', [
-                'user_id' => $id,
-                'error' => $exception->getMessage(),
-            ]);
 
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to update the user. Please try again.');
@@ -138,25 +121,14 @@ class UserManagementController extends MainController
     {
         $user = User::findOrFail($id);
 
-        if ((int) $user->id === (int) auth('web')->id()) {
-            session()->flash('notification-status', 'danger');
-            session()->flash('notification-msg', 'You cannot archive your own account.');
-
-            return redirect()->route('portal.users.show', $user->id);
-        }
-
         try {
             $user->delete();
 
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'User was successfully archived.');
 
-            return redirect()->route('portal.users.list');
+            return redirect()->route('backoffice.users.list');
         } catch (Throwable $exception) {
-            Log::error('User archive failed.', [
-                'user_id' => $id,
-                'error' => $exception->getMessage(),
-            ]);
 
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to archive the user. Please try again.');
@@ -176,13 +148,9 @@ class UserManagementController extends MainController
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'User was successfully restored.');
 
-            return redirect()->route('portal.users.list', ['trashed' => 1]);
+            return redirect()->route('backoffice.users.list', ['trashed' => 1]);
         } catch (Throwable $exception) {
             DB::rollBack();
-            Log::error('User restore failed.', [
-                'user_id' => $id,
-                'error' => $exception->getMessage(),
-            ]);
 
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to restore the user. Please try again.');

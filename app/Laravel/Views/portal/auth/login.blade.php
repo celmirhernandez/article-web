@@ -5,7 +5,7 @@
     <h1 class="portal-title">Welcome back</h1>
     <p class="portal-lead">Sign in to continue reading and manage your account.</p>
 
-    <form action="" method="POST">
+    <form action="{{ route('portal.auth.authenticate') }}" method="POST">
         @csrf
 
         <div class="mb-3">

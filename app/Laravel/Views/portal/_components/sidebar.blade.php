@@ -4,14 +4,9 @@
     $sections = [
         'Portal' => [
             ['label' => 'Dashboard', 'icon' => 'bi-grid-1x2', 'route' => 'portal.index'],
+            ['label' => 'Articles', 'icon' => 'bi-file-earmark-text', 'route' => 'portal.articles.index'],
         ],
     ];
-
-    if ($user?->isAdmin()) {
-        $sections['Administration'] = [
-            ['label' => 'Users', 'icon' => 'bi-people', 'route' => 'portal.users.list', 'active' => 'portal.users.*'],
-        ];
-    }
 
     $displayName = $user ? ($user->name ?: $user->email) : '';
     $nameParts = preg_split('/\s+/', trim($displayName)) ?: [];
@@ -32,7 +27,7 @@
     </div>
 
     <div class="offcanvas-body d-flex flex-column flex-grow-1">
-        <nav class="flex-grow-1 overflow-y-auto portal-sidebar__nav" aria-label="Member portal navigation">
+        <nav class="flex-grow-1 overflow-y-auto portal-sidebar__nav" aria-label="Member Portal navigation">
             @foreach ($sections as $heading => $items)
                 <p class="portal-sidebar__heading {{ $loop->first ? '' : 'mt-4' }}">
                     {{ $heading }}
@@ -42,7 +37,7 @@
                         @php $isActive = request()->routeIs($item['active'] ?? $item['route']); @endphp
                         <li class="nav-item">
                             <a class="portal-nav-link d-flex align-items-center gap-2 {{ $isActive ? 'active' : '' }}"
-                                href="{{ route($item['route']) }}"
+                                href="{{ route($item['route'], $item['params'] ?? []) }}"
                                 @if ($isActive) aria-current="page" @endif>
                                 <i class="bi {{ $item['icon'] }}" aria-hidden="true"></i>
                                 <span>{{ $item['label'] }}</span>

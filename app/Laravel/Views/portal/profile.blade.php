@@ -45,7 +45,7 @@
                 </div>
                 <div class="portal-profile__row">
                     <dt>Account type</dt>
-                    <dd>{{ ucfirst($user->role ?? 'user') }}</dd>
+                    <dd>Reader</dd>
                 </div>
                 <div class="portal-profile__row">
                     <dt>Email address</dt>
@@ -68,7 +68,7 @@
                 <h2 class="portal-panel__title" id="profile-edit-title">Edit profile</h2>
                 <p class="portal-panel__lead">Update your account details below.</p>
 
-                <form method="POST" action="">
+                <form method="POST" action="{{ route('portal.profile.update') }}">
                     @csrf
                     @method('PATCH')
 
@@ -130,7 +130,7 @@
             aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
-                    <form method="POST" action="{{ route('portal.profile.password') }}">
+                    <form method="POST" action="{{ route('portal.profile.password.update') }}">
                         @csrf
                         @method('PATCH')
 

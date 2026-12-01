@@ -5,7 +5,6 @@ namespace App\Laravel\Controllers\Portal;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Requests\Portal\PasswordRequest;
 use App\Laravel\Requests\Portal\ProfileRequest;
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class ProfileController extends MainController
@@ -30,11 +29,6 @@ class ProfileController extends MainController
 
             return redirect()->route('portal.profile.index');
         } catch (Throwable $exception) {
-            Log::error('Profile update failed.', [
-                'user_id' => $user->id,
-                'error' => $exception->getMessage(),
-            ]);
-
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to update your profile. Please try again.');
 
@@ -55,11 +49,6 @@ class ProfileController extends MainController
 
             return redirect()->route('portal.profile.index');
         } catch (Throwable $exception) {
-            Log::error('Password update failed.', [
-                'user_id' => $user->id,
-                'error' => $exception->getMessage(),
-            ]);
-
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to update your password. Please try again.');
 

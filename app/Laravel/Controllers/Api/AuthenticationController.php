@@ -6,7 +6,6 @@ use App\Laravel\Requests\Api\ApiAuthRequest;
 use App\Laravel\Traits\ResponseGenerator;
 use App\Laravel\Transformers\TransformerManager;
 use App\Laravel\Transformers\UserTransformer;
-use Illuminate\Support\Facades\Log;
 
 class AuthenticationController extends Controller
 {
@@ -93,7 +92,6 @@ class AuthenticationController extends Controller
             $this->response['token_type'] = 'Bearer';
             $this->response_code = 200;
         } catch (\Throwable $e) {
-            Log::warning('API token refresh failed: '.$e->getMessage());
 
             $this->response['status'] = false;
             $this->response['status_code'] = 'TOKEN_REFRESH_FAILED';

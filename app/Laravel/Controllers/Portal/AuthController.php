@@ -7,11 +7,6 @@ use App\Laravel\Requests\Portal\PortalAuthRequest;
 
 class AuthController extends MainController
 {
-    public function __construct()
-    {
-        $this->data = ['website_name' => 'The Blogs'];
-    }
-
     public function login(PageRequest $request)
     {
         $this->data['page_title'] = 'Sign In';

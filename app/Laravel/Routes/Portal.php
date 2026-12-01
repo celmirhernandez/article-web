@@ -11,13 +11,10 @@ Route::group(['as' => 'portal.',
 ], function () {
     require app_path('Laravel\Routes\Portal\Auth.php');
 
-    Route::group(['middleware' => ['web.auth']], function () {
+    Route::group(['middleware' => ['portal.auth']], function () {
         Route::get('/', ['as' => 'index', 'uses' => 'MainController@index']);
+        Route::get('articles', ['as' => 'articles.index', 'uses' => 'ArticlesController@index']);
 
         require app_path('Laravel\Routes\Portal\Profile.php');
-    });
-
-    Route::group(['middleware' => ['web.auth', 'web.admin']], function () {
-        require app_path('Laravel\Routes\Portal\Users.php');
     });
 });

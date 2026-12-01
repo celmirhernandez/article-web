@@ -1,5 +1,8 @@
 <?php
 
+use App\Laravel\Models\Admin;
+use App\Laravel\Models\User;
+
 return [
 
     /*
@@ -40,12 +43,15 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'admins',
+        ],
         'api' => [
             'driver' => 'jwt',
             'provider' => 'users',
         ],
     ],
-
 
     /*
     |--------------------------------------------------------------------------
@@ -67,7 +73,12 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', \App\Laravel\Models\User::class),
+            'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'admins' => [
+            'driver' => 'eloquent',
+            'model' => Admin::class,
         ],
 
         // 'users' => [

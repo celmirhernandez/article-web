@@ -1,0 +1,8 @@
+$kind: http-request
+method: GET
+url: "{{dev_url}}/admin/admins"
+order: 1000
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"

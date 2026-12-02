@@ -70,14 +70,14 @@
 
                 <form method="POST" action="">
                     @csrf
-                    @method('PATCH')
+                    @method('PUT')
 
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="portal-label" for="profile-name">Full name</label>
                             <input type="text" class="form-control @error('name') is-invalid @enderror" id="profile-name"
-                                name="name" value="{{ old('name', $user->name) }}" autocomplete="name"
-                                spellcheck="false" required>
+                                name="name" value="{{ old('name', $user->name) }}" autocomplete="name" spellcheck="false"
+                                required>
                             @error('name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -154,8 +154,7 @@
                             <div class="mb-3">
                                 <label class="portal-label" for="password-new">New password</label>
                                 <input type="password" class="form-control @error('password') is-invalid @enderror"
-                                    id="password-new" name="password" autocomplete="new-password" minlength="8"
-                                    required>
+                                    id="password-new" name="password" autocomplete="new-password" required>
                                 @error('password')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -165,7 +164,7 @@
                                 <label class="portal-label" for="password-confirmation">Confirm new password</label>
                                 <input type="password" class="form-control @error('password') is-invalid @enderror"
                                     id="password-confirmation" name="password_confirmation" autocomplete="new-password"
-                                    minlength="8" required>
+                                    required>
                             </div>
                         </div>
                         <div class="modal-footer">

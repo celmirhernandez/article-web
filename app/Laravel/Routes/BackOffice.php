@@ -13,8 +13,8 @@ Route::group(['as' => 'backoffice.',
 
     Route::group(['middleware' => ['backoffice.auth']], function () {
         Route::get('/', ['as' => 'index', 'uses' => 'MainController@index']);
-
         require app_path('Laravel\Routes\BackOffice\Profile.php');
+        require app_path('Laravel\Routes\BackOffice\Admins.php');
         require app_path('Laravel\Routes\BackOffice\Users.php');
         require app_path('Laravel\Routes\BackOffice\CMS.php');
     });

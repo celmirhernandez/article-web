@@ -1,0 +1,31 @@
+$kind: http-request
+method: POST
+url: "{{dev_url}}/admin/admins"
+order: 2000
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+body:
+  type: formdata
+  content:
+    - type: text
+      key: name
+      value: ""
+      description: ""
+      disabled: false
+    - type: text
+      key: email
+      value: ""
+      description: ""
+      disabled: false
+    - type: text
+      key: password
+      value: ""
+      description: ""
+      disabled: false
+    - type: text
+      key: password_confirmation
+      value: ""
+      description: ""
+      disabled: false

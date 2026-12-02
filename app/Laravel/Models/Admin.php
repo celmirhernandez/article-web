@@ -51,6 +51,7 @@ class Admin extends Authenticatable implements JWTSubject
     {
         return [
             'iss' => env('JWT_ISSUER'),
+            'guard' => 'admin',
         ];
     }
 

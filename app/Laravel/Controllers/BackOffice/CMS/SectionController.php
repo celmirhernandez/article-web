@@ -6,8 +6,8 @@ use App\Laravel\Controllers\BackOffice\MainController;
 use App\Laravel\Models\Page;
 use App\Laravel\Models\PageSection;
 use App\Laravel\Requests\BackOffice\CmsSectionRequest;
+use App\Laravel\Requests\PageRequest;
 use App\Laravel\Services\ImageUploader;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -42,6 +42,7 @@ class SectionController extends MainController
             ]);
         } catch (Throwable $exception) {
             DB::rollBack();
+            report($exception);
 
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to add the section. Please try again.');
@@ -81,6 +82,7 @@ class SectionController extends MainController
             ]);
         } catch (Throwable $exception) {
             DB::rollBack();
+            report($exception);
 
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to update the section. Please try again.');
@@ -89,16 +91,23 @@ class SectionController extends MainController
         }
     }
 
-    public function destroy(PageSection $section)
+    public function destroy(PageRequest $request, PageSection $section)
     {
         $page = $this->find_page($section->page->slug);
+
+        DB::beginTransaction();
 
         try {
             $section->delete();
 
+            DB::commit();
+
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'Section was removed.');
         } catch (Throwable $exception) {
+            DB::rollBack();
+            report($exception);
+
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to remove the section. Please try again.');
         }
@@ -106,7 +115,7 @@ class SectionController extends MainController
         return redirect()->route('backoffice.cms.pages.edit', $page->slug);
     }
 
-    public function reorder(Request $request, string $page)
+    public function reorder(PageRequest $request, string $page)
     {
         $page = $this->find_page($page);
 
@@ -118,8 +127,29 @@ class SectionController extends MainController
             ],
         ]);
 
-        foreach ($data['positions'] as $position => $id) {
-            $page->sections()->whereKey($id)->update(['position' => $position]);
+        DB::beginTransaction();
+
+        try {
+            foreach ($data['positions'] as $position => $id) {
+                $page->sections()->whereKey($id)->update(['position' => $position]);
+            }
+
+            DB::commit();
+        } catch (Throwable $exception) {
+            DB::rollBack();
+            report($exception);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Unable to reorder the sections. Please try again.',
+                ], 500);
+            }
+
+            session()->flash('notification-status', 'danger');
+            session()->flash('notification-msg', 'Unable to reorder the sections. Please try again.');
+
+            return redirect()->back();
         }
 
         if ($request->expectsJson()) {

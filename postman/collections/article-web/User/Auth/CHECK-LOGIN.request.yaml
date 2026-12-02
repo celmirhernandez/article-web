@@ -1,0 +1,8 @@
+$kind: http-request
+method: POST
+url: "{{dev_url}}/auth/check-login"
+order: 4000
+auth:
+  type: bearer
+  credentials:
+    token: "{{user_token}}"

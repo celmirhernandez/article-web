@@ -1,0 +1,8 @@
+$kind: http-request
+method: GET
+url: "{{dev_url}}/admin/users/{{user_id}}"
+order: 3000
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"

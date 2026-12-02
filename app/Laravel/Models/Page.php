@@ -37,7 +37,7 @@ class Page extends Model
         return $this->hasMany(PageSection::class)->orderBy('position');
     }
 
-    public function published(Builder $query): Builder
+    public function scopePublished(Builder $query): Builder
     {
         return $query
             ->where('status', 'published')

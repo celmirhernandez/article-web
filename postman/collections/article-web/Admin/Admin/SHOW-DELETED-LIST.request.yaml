@@ -1,0 +1,10 @@
+$kind: http-request
+method: GET
+url: "{{dev_url}}/admin/admins?trashed=true"
+order: 6000
+queryParams:
+  trashed: "true"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"

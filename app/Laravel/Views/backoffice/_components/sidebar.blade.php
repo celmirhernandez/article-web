@@ -6,7 +6,20 @@
     ];
 
     if ($user) {
-        $sections['Administration'] = [
+        $sections['Portal'][] = [
+            'label' => 'Administrators',
+            'icon' => 'bi-shield-lock',
+            'route' => 'backoffice.admins.index',
+            'active' => 'backoffice.admins.*',
+        ];
+        $sections['Portal'][] = [
+            'label' => 'Users',
+            'icon' => 'bi-people',
+            'route' => 'backoffice.users.index',
+            'active' => 'backoffice.users.*',
+        ];
+
+        $sections['Content Management System'] = [
             [
                 'label' => 'Site content',
                 'icon' => 'bi-layout-text-window-reverse',
@@ -20,7 +33,6 @@
                 'route' => 'backoffice.cms.settings.edit',
                 'active' => 'backoffice.cms.settings.*',
             ],
-            ['label' => 'Users', 'icon' => 'bi-people', 'route' => 'backoffice.users.list', 'active' => 'backoffice.users.*'],
         ];
     }
 

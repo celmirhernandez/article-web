@@ -59,6 +59,7 @@ class User extends Authenticatable implements JWTSubject
     {
         return [
             'iss' => env('JWT_ISSUER'),
+            'guard' => 'user',
         ];
     }
 

@@ -61,6 +61,7 @@ class SettingController extends MainController
             return redirect()->route('backoffice.cms.settings.edit');
         } catch (Throwable $exception) {
             DB::rollBack();
+            report($exception);
 
             session()->flash('notification-status', 'danger');
             session()->flash('notification-msg', 'Unable to save the settings. Please try again.');

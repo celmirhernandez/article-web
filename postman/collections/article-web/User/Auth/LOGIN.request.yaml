@@ -1,0 +1,23 @@
+$kind: http-request
+method: POST
+url: "{{dev_url}}/auth/login"
+body:
+  type: formdata
+  content:
+    - type: text
+      key: email
+      value: user@example.com
+      description: ""
+      disabled: false
+    - type: text
+      key: password
+      value: password
+      description: ""
+      disabled: false
+order: 1000
+scripts:
+  - type: afterResponse
+    code: |-
+      const jsonData = pm.response.json();
+      pm.environment.set('user_token', jsonData.token);
+    language: text/javascript

@@ -1,9 +1,0 @@
-$kind: http-request
-name: CHECK-LOGIN
-method: POST
-url: "{{dev_url}}/auth/check-login"
-order: 2000
-auth:
-  type: bearer
-  credentials:
-    token: "{{token}}"

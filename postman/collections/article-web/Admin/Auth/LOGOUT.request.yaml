@@ -1,0 +1,8 @@
+$kind: http-request
+method: POST
+url: "{{dev_url}}/admin/auth/logout"
+order: 2000
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"

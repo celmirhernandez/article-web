@@ -42,7 +42,7 @@ class ArticleController extends MainController
         $this->data['article'] = Article::withTrashed()->with('user')->findOrFail($id);
         $this->data['users'] = User::query()->orderBy('name')->get();
 
-        return view('backoffice.articles.show', $this->data);
+        return view('backoffice.articles.form', $this->data);
     }
 
     public function store(ArticlesRequest $request)

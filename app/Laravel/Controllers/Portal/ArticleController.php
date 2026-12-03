@@ -35,7 +35,7 @@ class ArticleController extends MainController
     {
         $this->data['page_title'] = 'New Article';
 
-        return view('portal.articles.create', $this->data);
+        return view('portal.articles.form', $this->data);
     }
 
     public function store(ArticleRequest $request)
@@ -91,7 +91,7 @@ class ArticleController extends MainController
         $this->data['page_title'] = 'Edit Article';
         $this->data['article'] = $article;
 
-        return view('portal.articles.edit', $this->data);
+        return view('portal.articles.form', $this->data);
     }
 
     public function update(ArticleRequest $request, $id)

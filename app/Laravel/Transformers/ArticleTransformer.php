@@ -20,6 +20,7 @@ class ArticleTransformer extends TransformerAbstract{
             'description' => $article->description ?: "",
             'content' => $article->content ?: "",
             'excerpt' => $article->excerpt ?: "",
+            'category' => $article->category ?: "",
             'seo_title' => $article->seo_title ?: "",
             'seo_description' => $article->seo_description ?: "",
             'date_created' => $this->date_response($article->created_at),

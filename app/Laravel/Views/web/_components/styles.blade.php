@@ -857,7 +857,15 @@ body.site-body a {
 }
 
 .site-article-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     min-width: 0;
+    padding: clamp(1rem, 2vw, 1.25rem);
+    border: 1px solid var(--tb-line);
+    border-top: 3px solid var(--tb-accent);
+    border-radius: var(--tb-radius);
+    background: var(--tb-paper);
 }
 
 .site-article-card__media {
@@ -879,7 +887,14 @@ body.site-body a {
 }
 
 .site-article-card__body {
+    flex: 1;
     padding-top: 1rem;
+}
+
+.site-article-card--text .site-article-card__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .site-article-card__meta {

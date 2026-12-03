@@ -33,7 +33,7 @@ class ArticleController extends MainController
         $this->data['page_title'] = 'Create article';
         $this->data['users'] = User::query()->orderBy('name')->get();
 
-        return view('backoffice.articles.create', $this->data);
+        return view('backoffice.articles.form', $this->data);
     }
 
     public function show(PageRequest $request, $id)
@@ -54,6 +54,11 @@ class ArticleController extends MainController
             $article->user_id = $request->input('user_id');
             $article->name = $request->input('name');
             $article->description = $request->input('description');
+            $article->content = $request->input('content');
+            $article->excerpt = $request->input('excerpt');
+            $article->seo_title = $request->input('seo_title');
+            $article->seo_description = $request->input('seo_description');
+            $article->category = $request->input('category');
 
             $this->storeImage($article, $request);
 
@@ -86,6 +91,11 @@ class ArticleController extends MainController
             $article->user_id = $request->input('user_id');
             $article->name = $request->input('name');
             $article->description = $request->input('description');
+            $article->content = $request->input('content', $article->content);
+            $article->excerpt = $request->input('excerpt', $article->excerpt);
+            $article->seo_title = $request->input('seo_title', $article->seo_title);
+            $article->seo_description = $request->input('seo_description', $article->seo_description);
+            $article->category = $request->input('category', $article->category);
 
             $this->storeImage($article, $request);
 

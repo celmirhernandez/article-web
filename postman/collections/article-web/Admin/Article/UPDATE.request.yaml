@@ -1,5 +1,5 @@
 $kind: http-request
-method: PATCH
+method: PUT
 url: "{{dev_url}}/admin/articles/{{article_id}}"
 order: 4000
 auth:
@@ -35,6 +35,11 @@ body:
       description: ""
       disabled: false
     - type: text
+      key: category
+      value: "Craft"
+      description: ""
+      disabled: false
+    - type: text
       key: seo_title
       value: "Updated Test Article SEO Title"
       description: ""
@@ -56,5 +61,6 @@ scripts:
         pm.expect(jsonData.data.name).to.eql('Updated Test Article');
         pm.expect(jsonData.data.content).to.eql('This is the updated body of the test article.');
         pm.expect(jsonData.data.seo_title).to.eql('Updated Test Article SEO Title');
+        pm.expect(jsonData.data.category).to.eql('Craft');
       });
     language: text/javascript

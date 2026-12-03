@@ -1,6 +1,6 @@
 $kind: http-request
 method: PATCH
-url: "{{dev_url}}/admin/admins/{{admin_id}}/restore"
+url: "{{dev_url}}/admin/admins/restore/{{admin_id}}"
 order: 7000
 auth:
   type: bearer

@@ -57,19 +57,29 @@ class Article extends Model{
         return rtrim((string) $this->directory, '/').'/resized/'.$this->filename;
     }
 
-    public function to_public_array(): array
+    public function to_public_array(bool $with_content = false): array
     {
-        return [
+        $data = [
             'id' => $this->id,
             'title' => $this->name ?: '',
             'author' => $this->user?->name,
             'description' => $this->description,
+            'excerpt' => $this->excerpt,
+            'category' => $this->category,
+            'seo_title' => $this->seo_title,
+            'seo_description' => $this->seo_description,
             'date' => $this->created_at?->format('M j, Y'),
             'date_time' => $this->created_at?->toIso8601String(),
             'url' => route('web.article', $this->id),
             'image_url' => $this->image_url,
             'image_alt' => $this->name ?: '',
         ];
+
+        if ($with_content) {
+            $data['content'] = $this->content;
+        }
+
+        return $data;
     }
 
 }

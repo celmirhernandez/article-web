@@ -16,7 +16,7 @@ class ArticleRequest extends ApiRequestManager
 
     public function rules(): array
     {
-        $id = $this->route('article');
+        $id = $this->route('id');
 
         return [
             'user_id' => [
@@ -24,12 +24,13 @@ class ArticleRequest extends ApiRequestManager
                 'integer',
                 Rule::exists('users', 'id')->whereNull('deleted_at'),
             ],
-            'name' => "required|string|between:2,30|regex:/^[A-Za-z0-9'-. \s]+$/",
+            'name' => "required|string|between:2,80|regex:/^[A-Za-z0-9'-. \s]+$/",
             'description' => 'required|string|min:2',
             'content' => 'nullable|string',
             'excerpt' => 'nullable|string|max:255',
             'seo_title' => 'nullable|string|max:255',
             'seo_description' => 'nullable|string|max:255',
+            'category' => 'nullable|string|max:255',
             'image' => $id === null
                 ? 'required|image|mimes:jpeg,jpg,png|max:5000'
                 : 'nullable|image|mimes:jpeg,jpg,png|max:5000',
@@ -42,7 +43,7 @@ class ArticleRequest extends ApiRequestManager
             'required' => 'Field is required.',
             'user_id.exists' => 'Select an active author.',
             'name.regex' => 'Invalid article title.',
-            'name.between' => 'Article title should be between 2 to 30 characters only.',
+            'name.between' => 'Article title should be between 2 to 80 characters only.',
             'description.min' => 'Description should be at least 2 characters.',
             'image.image' => 'Please upload an image file.',
             'image.mimes' => 'Invalid image format.',
@@ -50,6 +51,7 @@ class ArticleRequest extends ApiRequestManager
             'excerpt.max' => 'Excerpt may not be greater than 255 characters.',
             'seo_title.max' => 'SEO title may not be greater than 255 characters.',
             'seo_description.max' => 'SEO description may not be greater than 255 characters.',
+            'category.max' => 'Category may not be greater than 255 characters.',
         ];
     }
 }

@@ -1,9 +1,9 @@
 <?php
 
 Route::group(['as' => 'sections.', 'prefix' => 'sections'], function () {
-    Route::get('{section}/edit', ['as' => 'edit', 'uses' => 'SectionController@edit'])->whereNumber('section');
-    Route::patch('{section}', ['as' => 'update', 'uses' => 'SectionController@update'])->whereNumber('section');
-    Route::delete('{section}', ['as' => 'destroy', 'uses' => 'SectionController@destroy'])->whereNumber('section');
+    Route::get('edit/{id}', ['as' => 'edit', 'uses' => 'SectionController@edit'])->whereNumber('id');
+    Route::patch('{id}', ['as' => 'update', 'uses' => 'SectionController@update'])->whereNumber('id');
+    Route::delete('{id}', ['as' => 'destroy', 'uses' => 'SectionController@destroy'])->whereNumber('id');
 });
 
 Route::group(['as' => 'sections.', 'prefix' => 'pages/{page}/sections', 'where' => ['page' => 'home|articles|contact|about']], function () {

@@ -152,7 +152,3 @@
         @endif
     </div>
 @endsection
-
-@section('portal-styles')
-    @include('backoffice._components.cms-styles')
-@endsection

@@ -49,8 +49,10 @@ class SectionController extends MainController
         }
     }
 
-    public function edit(PageRequest $request, PageSection $section)
+    public function edit(PageRequest $request, $id)
     {
+        $section = PageSection::findOrFail($id);
+
         $page = $this->find_page($section->page->slug);
         $definition = PageSection::definition($section->type);
 
@@ -64,8 +66,10 @@ class SectionController extends MainController
         return view('backoffice.cms.section-edit', $this->data);
     }
 
-    public function update(CmsSectionRequest $request, PageSection $section)
+    public function update(CmsSectionRequest $request, $id)
     {
+        $section = PageSection::findOrFail($id);
+
         $page = $this->find_page($section->page->slug);
 
         DB::beginTransaction();
@@ -99,8 +103,10 @@ class SectionController extends MainController
         }
     }
 
-    public function destroy(PageRequest $request, PageSection $section)
+    public function destroy(PageRequest $request, $id)
     {
+        $section = PageSection::findOrFail($id);
+
         $page = $this->find_page($section->page->slug);
 
         DB::beginTransaction();

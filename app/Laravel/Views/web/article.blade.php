@@ -6,7 +6,7 @@
             <header class="article-page__head">
                 <h1 class="article-page__title">{{ $article['title'] }}</h1>
 
-                @if (!empty($article['author']) || $article['date'] !== null)
+                @if (!empty($article['author']) || $article['date'] !== null || !empty($article['category']))
                     <p class="article-page__meta">
                         @if (!empty($article['author']))
                             <span>By {{ $article['author'] }}</span>
@@ -22,6 +22,13 @@
                                 {{ $article['date'] }}
                             @endif
                         @endif
+
+                        @if (!empty($article['category']))
+                            @if (!empty($article['author']) || $article['date'] !== null)
+                                <span aria-hidden="true">&middot;</span>
+                            @endif
+                            <span>{{ $article['category'] }}</span>
+                        @endif
                     </p>
                 @endif
             </header>
@@ -32,8 +39,11 @@
                 </figure>
             @endif
 
-            @if ($article['description'] !== null)
-                <div class="site-prose article-page__body">{!! nl2br(e($article['description'])) !!}</div>
+            @php
+                $body = ($article['content'] ?? null) ?: ($article['description'] ?? null);
+            @endphp
+            @if ($body !== null)
+                <div class="site-prose article-page__body">{!! $body !!}</div>
             @endif
 
             <p class="article-page__back">
@@ -97,9 +107,84 @@
             max-width: 780px;
             margin-inline: auto;
             color: #333;
-            font-family: Georgia, "Times New Roman", serif;
+            font-family: "Source Sans 3", sans-serif;
             font-size: 1.075rem;
             line-height: 1.9;
+        }
+
+        .article-page__body p {
+            margin: 0 0 1.5rem;
+        }
+
+        .article-page__body > p:first-of-type::first-letter {
+            float: left;
+            margin: 0.08em 0.12em 0 0;
+            color: var(--tb-accent);
+            font-family: "Playfair Display SC", serif;
+            font-size: 3.9em;
+            font-weight: 700;
+            line-height: 0.78;
+        }
+
+        .article-page__body h1,
+        .article-page__body h2,
+        .article-page__body h3,
+        .article-page__body h4 {
+            margin: 2.5rem 0 1rem;
+            color: var(--tb-navy);
+            font-family: "Playfair Display SC", serif;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        .article-page__body h1 {
+            font-size: clamp(1.6rem, 3vw, 2rem);
+        }
+
+        .article-page__body h2 {
+            font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+        }
+
+        .article-page__body h3,
+        .article-page__body h4 {
+            font-size: 1.3rem;
+        }
+
+        .article-page__body ul,
+        .article-page__body ol {
+            margin: 0 0 1.5rem;
+            padding-left: 1.4rem;
+        }
+
+        .article-page__body li {
+            margin-bottom: 0.4rem;
+        }
+
+        .article-page__body blockquote {
+            margin: 2rem 0;
+            padding: 1rem 1.5rem;
+            border-left: 3px solid var(--tb-navy);
+            background: var(--tb-cream);
+            color: var(--tb-navy);
+            font-size: 1.15rem;
+            font-style: italic;
+        }
+
+        .article-page__body a {
+            color: var(--tb-navy);
+            text-underline-offset: 0.18em;
+        }
+
+        .article-page__body img {
+            max-width: 100%;
+            height: auto;
+            margin: 1.5rem 0;
+        }
+
+        .article-page__body hr {
+            margin: 2rem 0;
+            border: 0;
+            border-top: 1px solid var(--tb-line);
         }
 
         .article-page__back {

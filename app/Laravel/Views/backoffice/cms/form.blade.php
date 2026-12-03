@@ -186,10 +186,6 @@
     </div>
 @endsection
 
-@section('portal-styles')
-    @include('backoffice._components.cms-styles')
-@endsection
-
 @section('portal-scripts')
     <script>
         document.addEventListener('DOMContentLoaded', () => {

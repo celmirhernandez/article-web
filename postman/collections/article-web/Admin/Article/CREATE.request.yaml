@@ -35,6 +35,11 @@ body:
       description: ""
       disabled: false
     - type: text
+      key: category
+      value: "Essay"
+      description: ""
+      disabled: false
+    - type: text
       key: seo_title
       value: "Test Article SEO Title"
       description: ""
@@ -59,6 +64,7 @@ scripts:
         pm.expect(jsonData.status).to.eql(true);
         pm.expect(jsonData.status_code).to.eql('ARTICLE_CREATED');
         pm.expect(jsonData.data.name).to.eql('Test Article');
+        pm.expect(jsonData.data.category).to.eql('Essay');
         pm.expect(jsonData.data.user_id).to.be.a('number');
       });
 

@@ -32,8 +32,10 @@
             <a href="{{ $article['url'] }}">{{ $article['title'] }}</a>
         </h3>
 
-        @if (!empty($article['description']))
-            <p class="site-article-card__description">{{ $article['description'] }}</p>
+        @if (!empty($article['excerpt']))
+            <div class="site-article-card__description">{{ $article['excerpt'] }}</div>
+        @elseif (!empty($article['description']))
+            <div class="site-article-card__description">{!! $article['description'] !!}</div>
         @endif
     </div>
 </article>

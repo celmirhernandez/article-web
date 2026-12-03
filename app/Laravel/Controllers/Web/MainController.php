@@ -68,7 +68,13 @@ class MainController extends Controller
         $article->loadMissing('user');
 
         $this->data['page_title'] = $article->name ?: 'Article';
-        $this->data['article'] = $article->to_public_array();
+        $this->data['page'] = [
+            'title' => $article->name,
+            'description' => $article->excerpt ?: $article->description,
+            'seo_title' => $article->seo_title,
+            'seo_description' => $article->seo_description,
+        ];
+        $this->data['article'] = $article->to_public_array(true);
 
         return view('web.article', $this->data);
     }

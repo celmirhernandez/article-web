@@ -47,6 +47,11 @@ class ArticleController extends MainController
             $article->user_id = auth('web')->id();
             $article->name = $request->input('name');
             $article->description = $request->input('description');
+            $article->content = $request->input('content');
+            $article->excerpt = $request->input('excerpt');
+            $article->seo_title = $request->input('seo_title');
+            $article->seo_description = $request->input('seo_description');
+            $article->category = $request->input('category');
 
             $this->storeImage($article, $request);
 
@@ -98,6 +103,11 @@ class ArticleController extends MainController
         try {
             $article->name = $request->input('name');
             $article->description = $request->input('description');
+            $article->content = $request->input('content', $article->content);
+            $article->excerpt = $request->input('excerpt', $article->excerpt);
+            $article->seo_title = $request->input('seo_title', $article->seo_title);
+            $article->seo_description = $request->input('seo_description', $article->seo_description);
+            $article->category = $request->input('category', $article->category);
 
             $this->storeImage($article, $request);
 

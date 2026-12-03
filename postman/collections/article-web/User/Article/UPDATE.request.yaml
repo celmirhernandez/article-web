@@ -35,6 +35,11 @@ body:
       description: ""
       disabled: false
     - type: text
+      key: category
+      value: "Craft"
+      description: ""
+      disabled: false
+    - type: text
       key: seo_title
       value: "Updated Test Article SEO Title"
       description: ""
@@ -60,6 +65,7 @@ scripts:
         pm.expect(jsonData.data.content).to.eql('This is the updated body of the test article.');
         pm.expect(jsonData.data.excerpt).to.eql('An updated summary of the test article.');
         pm.expect(jsonData.data.seo_title).to.eql('Updated Test Article SEO Title');
+        pm.expect(jsonData.data.category).to.eql('Craft');
         pm.expect(jsonData.data.seo_description).to.eql('Updated SEO description for the test article.');
       });
     language: text/javascript

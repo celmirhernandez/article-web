@@ -116,8 +116,6 @@
 @endsection
 
 @section('portal-styles')
-    @include('backoffice._components.cms-styles')
-
     <style>
         .contact-message-modal .modal-content {
             border: 0;

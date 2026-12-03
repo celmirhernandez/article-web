@@ -83,6 +83,7 @@ class ArticleController extends Controller
             $article->excerpt = $request->input('excerpt');
             $article->seo_title = $request->input('seo_title');
             $article->seo_description = $request->input('seo_description');
+            $article->category = $request->input('category');
 
             if ($request->hasFile('image')) {
                 $image = ImageUploader::uploadAutoResize($request->file('image'), 'uploads/articles/images');
@@ -134,6 +135,7 @@ class ArticleController extends Controller
             $article->excerpt = $request->input('excerpt', $article->excerpt);
             $article->seo_title = $request->input('seo_title', $article->seo_title);
             $article->seo_description = $request->input('seo_description', $article->seo_description);
+            $article->category = $request->input('category', $article->category);
 
             if ($request->hasFile('image')) {
                 $image = ImageUploader::uploadAutoResize($request->file('image'), 'uploads/articles/images');

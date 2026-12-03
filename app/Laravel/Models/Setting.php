@@ -57,7 +57,7 @@ class Setting extends Model
             ],
             'social_links' => [],
             'contact' => [
-                'email' => 'hello@theblogs.test',
+                'email' => '',
                 'phone' => '',
                 'address' => '',
                 'hours' => '',

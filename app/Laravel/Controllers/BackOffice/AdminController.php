@@ -51,6 +51,10 @@ class AdminController extends MainController
             $admin->password = $request->input('password');
             $admin->save();
 
+            if ($request->hasFile('avatar')) {
+                $admin->storeAvatar($request->file('avatar'));
+            }
+
             DB::commit();
 
             session()->flash('notification-status', 'success');
@@ -83,6 +87,10 @@ class AdminController extends MainController
             }
 
             $admin->save();
+
+            if ($request->hasFile('avatar')) {
+                $admin->storeAvatar($request->file('avatar'));
+            }
 
             DB::commit();
 

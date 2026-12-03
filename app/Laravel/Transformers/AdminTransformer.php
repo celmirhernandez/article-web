@@ -17,7 +17,7 @@ class AdminTransformer extends TransformerAbstract
             'name' => $admin->name ?: "",
             'email' => $admin->email ?: "",
             'date_registered' => $this->date_response($admin->created_at),
-            'avatar' => $this->image_response($admin->directory, $admin->filename),
+            'avatar' => $this->avatar_response($admin->avatar_url),
             'is_archived' => $admin->trashed(),
             'archived_at' => $this->date_response($admin->deleted_at),
         ];

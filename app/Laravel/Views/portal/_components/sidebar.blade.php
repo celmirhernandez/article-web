@@ -4,7 +4,7 @@
     $sections = [
         'Portal' => [
             ['label' => 'Dashboard', 'icon' => 'bi-grid-1x2', 'route' => 'portal.index'],
-            ['label' => 'Articles', 'icon' => 'bi-file-earmark-text', 'route' => 'portal.articles.index'],
+            ['label' => 'Articles', 'icon' => 'bi-file-earmark-text', 'route' => 'portal.articles.index', 'active' => 'portal.articles.*'],
         ],
     ];
 
@@ -54,7 +54,11 @@
                     <button
                         class="portal-nav-link portal-sidebar__account dropdown-toggle w-100 d-flex align-items-center gap-2 text-start border-0 bg-transparent"
                         type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="portal-sidebar__avatar" aria-hidden="true">{{ $initials }}</span>
+                        @if ($user->avatar_url)
+                            <img class="portal-sidebar__avatar" src="{{ $user->avatar_url }}" alt="{{ $displayName }}">
+                        @else
+                            <span class="portal-sidebar__avatar" aria-hidden="true">{{ $initials }}</span>
+                        @endif
                         <span class="portal-sidebar__identity overflow-hidden">
                             <span class="portal-sidebar__user-name d-block text-truncate">{{ $displayName }}</span>
                             <span class="portal-sidebar__user-email d-block text-truncate">{{ $user->email }}</span>
@@ -216,6 +220,7 @@
         font-weight: 700;
         letter-spacing: 0.05em;
         flex-shrink: 0;
+        object-fit: cover;
     }
 
     .portal-sidebar__identity {

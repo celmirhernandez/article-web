@@ -1,0 +1,43 @@
+$kind: http-request
+method: POST
+url: "{{dev_url}}/profile/update"
+order: 2000
+auth:
+  type: bearer
+  credentials:
+    token: "{{user_token}}"
+body:
+  type: formdata
+  content:
+    - type: text
+      key: name
+      value: "Updated User"
+      description: ""
+      disabled: false
+    - type: text
+      key: email
+      value: "user@example.com"
+      description: ""
+      disabled: false
+    - type: file
+      key: avatar
+      src: "postman/files/sample.png"
+      description: ""
+      disabled: false
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Profile update returns 200', () => {
+        pm.response.to.have.status(200);
+      });
+
+      const jsonData = pm.response.json();
+
+      pm.test('Profile was updated', () => {
+        pm.expect(jsonData.status).to.eql(true);
+        pm.expect(jsonData.status_code).to.eql('PROFILE_UPDATED');
+        pm.expect(jsonData.data.name).to.eql('Updated User');
+        pm.expect(jsonData.data.email).to.eql('user@example.com');
+        pm.expect(jsonData.data.avatar.original.length).to.be.above(0);
+      });
+    language: text/javascript

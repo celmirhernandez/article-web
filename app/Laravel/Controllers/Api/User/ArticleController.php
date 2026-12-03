@@ -8,7 +8,8 @@ use App\Laravel\Requests\Api\ArticleRequest;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Services\ImageUploader;
 use App\Laravel\Traits\ResponseGenerator;
-use App\Laravel\Transformers\{ArticleTransformer, TransformerManager};
+use App\Laravel\Transformers\ArticleTransformer;
+use App\Laravel\Transformers\TransformerManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -16,7 +17,15 @@ class ArticleController extends Controller
 {
     use ResponseGenerator;
 
-    protected $data, $guard, $response, $response_code, $transformer;
+    protected $data;
+
+    protected $guard;
+
+    protected $response;
+
+    protected $response_code;
+
+    protected $transformer;
 
     public function __construct()
     {
@@ -30,7 +39,7 @@ class ArticleController extends Controller
         $per_page = $request->input('per_page', 10);
         $auth = $request->user($this->guard);
 
-        $articles = Article::where('user_id', $auth->id)
+        $articles = Article::with('user')->where('user_id', $auth->id)
             ->orderBy('updated_at', 'DESC')
             ->paginate($per_page);
 
@@ -70,6 +79,10 @@ class ArticleController extends Controller
             $article->user_id = $auth->id;
             $article->name = $request->input('name');
             $article->description = $request->input('description');
+            $article->content = $request->input('content');
+            $article->excerpt = $request->input('excerpt');
+            $article->seo_title = $request->input('seo_title');
+            $article->seo_description = $request->input('seo_description');
 
             if ($request->hasFile('image')) {
                 $image = ImageUploader::uploadAutoResize($request->file('image'), 'uploads/articles/images');
@@ -87,6 +100,7 @@ class ArticleController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'ARTICLE_CREATED';
             $this->response['msg'] = 'Article was successfully created.';
+            $this->response['data'] = $this->transformer->transform($article, new ArticleTransformer, 'item');
             $this->response_code = 201;
         } catch (\Exception $e) {
             DB::rollback();
@@ -108,7 +122,7 @@ class ArticleController extends Controller
     public function update(ArticleRequest $request)
     {
         $auth = $request->user($this->guard);
-        $article = $request->get('article_data');
+        $article = $request->input('article_data');
 
         DB::beginTransaction();
         try {
@@ -116,6 +130,10 @@ class ArticleController extends Controller
             $article->user_id = $auth->id;
             $article->name = $request->input('name');
             $article->description = $request->input('description');
+            $article->content = $request->input('content', $article->content);
+            $article->excerpt = $request->input('excerpt', $article->excerpt);
+            $article->seo_title = $request->input('seo_title', $article->seo_title);
+            $article->seo_description = $request->input('seo_description', $article->seo_description);
 
             if ($request->hasFile('image')) {
                 $image = ImageUploader::uploadAutoResize($request->file('image'), 'uploads/articles/images');
@@ -165,6 +183,7 @@ class ArticleController extends Controller
             $this->response['status'] = true;
             $this->response['status_code'] = 'ARTICLE_DELETED';
             $this->response['msg'] = 'Article was successfully deleted.';
+            $this->response['data'] = $this->transformer->transform($article, new ArticleTransformer, 'item');
             $this->response_code = 200;
         } catch (\Exception $e) {
             DB::rollback();

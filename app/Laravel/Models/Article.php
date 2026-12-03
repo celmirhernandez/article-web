@@ -48,5 +48,28 @@ class Article extends Model{
         return $this->belongsTo('App\Laravel\Models\User', 'user_id','id');
     }
 
+    public function getImageUrlAttribute(): ?string
+    {
+        if (! $this->directory || ! $this->filename) {
+            return null;
+        }
+
+        return rtrim((string) $this->directory, '/').'/resized/'.$this->filename;
+    }
+
+    public function to_public_array(): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->name ?: '',
+            'author' => $this->user?->name,
+            'description' => $this->description,
+            'date' => $this->created_at?->format('M j, Y'),
+            'date_time' => $this->created_at?->toIso8601String(),
+            'url' => route('web.article', $this->id),
+            'image_url' => $this->image_url,
+            'image_alt' => $this->name ?: '',
+        ];
+    }
 
 }

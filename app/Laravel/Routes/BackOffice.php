@@ -16,6 +16,8 @@ Route::group(['as' => 'backoffice.',
         require app_path('Laravel\Routes\BackOffice\Profile.php');
         require app_path('Laravel\Routes\BackOffice\Admins.php');
         require app_path('Laravel\Routes\BackOffice\Users.php');
+        require app_path('Laravel\Routes\BackOffice\Articles.php');
+        require app_path('Laravel\Routes\BackOffice\ContactMessages.php');
         require app_path('Laravel\Routes\BackOffice\CMS.php');
     });
 });

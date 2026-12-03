@@ -48,7 +48,11 @@
             @if ($account)
                 <details class="site-account__dropdown">
                     <summary class="site-account__toggle">
-                        <span class="site-account__avatar" aria-hidden="true">{{ $initials }}</span>
+                        @if ($account->avatar_url)
+                            <img class="site-account__avatar" src="{{ $account->avatar_url }}" alt="{{ $accountName }}">
+                        @else
+                            <span class="site-account__avatar" aria-hidden="true">{{ $initials }}</span>
+                        @endif
                         <span class="site-account__identity-text">
                             <span class="site-account__name">{{ $account->name ?: $account->email }}</span>
                             <span class="site-account__email">{{ $account->email }}</span>

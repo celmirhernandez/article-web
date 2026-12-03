@@ -25,7 +25,7 @@ class PageController extends MainController
         $this->data['site_pages'] = Page::SITE_PAGES;
         $this->data['public_url'] = route('web.'.$page->slug);
 
-        return view('backoffice.cms.pages.form', $this->data);
+        return view('backoffice.cms.form', $this->data);
     }
 
     public function update(CmsPageRequest $request, string $page)

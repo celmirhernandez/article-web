@@ -6,12 +6,21 @@
             <header class="article-page__head">
                 <h1 class="article-page__title">{{ $article['title'] }}</h1>
 
-                @if ($article['date'] !== null)
+                @if (!empty($article['author']) || $article['date'] !== null)
                     <p class="article-page__meta">
-                        @if ($article['date_time'] !== null)
-                            <time datetime="{{ $article['date_time'] }}">{{ $article['date'] }}</time>
-                        @else
-                            {{ $article['date'] }}
+                        @if (!empty($article['author']))
+                            <span>By {{ $article['author'] }}</span>
+                            @if ($article['date'] !== null)
+                                <span aria-hidden="true">&middot;</span>
+                            @endif
+                        @endif
+
+                        @if ($article['date'] !== null)
+                            @if ($article['date_time'] !== null)
+                                <time datetime="{{ $article['date_time'] }}">{{ $article['date'] }}</time>
+                            @else
+                                {{ $article['date'] }}
+                            @endif
                         @endif
                     </p>
                 @endif

@@ -7,6 +7,8 @@
         @endforeach
 
         @include('web._components.contact-details')
+
+        @include('web._components.contact-form')
     </div>
 @endsection
 

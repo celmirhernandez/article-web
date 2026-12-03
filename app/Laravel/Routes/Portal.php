@@ -13,7 +13,8 @@ Route::group(['as' => 'portal.',
 
     Route::group(['middleware' => ['portal.auth']], function () {
         Route::get('/', ['as' => 'index', 'uses' => 'MainController@index']);
-        Route::get('articles', ['as' => 'articles.index', 'uses' => 'ArticleController@index']);
+
+        require app_path('Laravel\Routes\Portal\Articles.php');
 
         require app_path('Laravel\Routes\Portal\Profile.php');
     });

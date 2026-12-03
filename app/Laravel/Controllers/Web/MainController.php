@@ -3,9 +3,11 @@
 namespace App\Laravel\Controllers\Web;
 
 use App\Laravel\Models\Article;
+use App\Laravel\Models\ContactMessage;
 use App\Laravel\Models\Page;
 use App\Laravel\Models\Setting;
 use App\Laravel\Requests\PageRequest;
+use App\Laravel\Requests\Web\ContactMessageRequest;
 
 class MainController extends Controller
 {
@@ -31,6 +33,16 @@ class MainController extends Controller
         return $this->renderPage('contact', 'Contact', 'web.contact');
     }
 
+    public function submitContact(ContactMessageRequest $request)
+    {
+        ContactMessage::create($request->validated());
+
+        return redirect()
+            ->route('web.contact')
+            ->withFragment('contact-form')
+            ->with('contact-status', 'Thanks for reaching out. Your message has been sent.');
+    }
+
     public function articles(PageRequest $request)
     {
         $page = $this->page('articles');
@@ -39,6 +51,7 @@ class MainController extends Controller
         $this->data['page'] = $this->pageData($page);
         $this->data['sections'] = $page?->sections ?? collect();
         $this->data['articles'] = Article::query()
+            ->with('user')
             ->whereNotNull('name')
             ->whereRaw("TRIM(name) <> ''")
             ->latest()
@@ -51,6 +64,9 @@ class MainController extends Controller
 
     public function article(PageRequest $request, Article $article)
     {
+        $article->increment('views_count');
+        $article->loadMissing('user');
+
         $this->data['page_title'] = $article->name ?: 'Article';
         $this->data['article'] = $article->to_public_array();
 

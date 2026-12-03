@@ -7,9 +7,7 @@ use App\Laravel\Models\Page;
 use App\Laravel\Models\PageSection;
 use App\Laravel\Requests\BackOffice\CmsSectionRequest;
 use App\Laravel\Requests\PageRequest;
-use App\Laravel\Services\ImageUploader;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Throwable;
 
 class SectionController extends MainController
@@ -25,21 +23,21 @@ class SectionController extends MainController
             $section = $page->sections()->create([
                 'type' => $request->input('type'),
                 'content' => $content,
-                'image_path' => $this->uploaded_image($request),
                 'image_alt' => trim((string) $request->input('image_alt')),
                 'position' => ((int) $page->sections()->max('position')) + 1,
                 'is_visible' => true,
             ]);
+
+            if ($request->hasFile('image')) {
+                $section->storeImage($request->file('image'));
+            }
 
             DB::commit();
 
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', PageSection::definition($section->type)['label'].' section was added.');
 
-            return redirect()->route('backoffice.cms.pages.edit', [
-                'page' => $page->slug,
-                'section' => $section->id,
-            ]);
+            return redirect()->route('backoffice.cms.sections.edit', $section->id);
         } catch (Throwable $exception) {
             DB::rollBack();
             report($exception);
@@ -49,6 +47,21 @@ class SectionController extends MainController
 
             return redirect()->back()->withInput();
         }
+    }
+
+    public function edit(PageRequest $request, PageSection $section)
+    {
+        $page = $this->find_page($section->page->slug);
+        $definition = PageSection::definition($section->type);
+
+        $this->data['page_title'] = 'Edit '.$definition['label'].' Section';
+        $this->data['page'] = $page;
+        $this->data['section'] = $section;
+        $this->data['definition'] = $definition;
+        $this->data['site_pages'] = Page::SITE_PAGES;
+        $this->data['public_url'] = route('web.'.$page->slug);
+
+        return view('backoffice.cms.section-edit', $this->data);
     }
 
     public function update(CmsSectionRequest $request, PageSection $section)
@@ -61,12 +74,10 @@ class SectionController extends MainController
             $section->image_alt = trim((string) $request->input('image_alt'));
             $section->is_visible = $request->boolean('is_visible');
 
-            if ($request->boolean('remove_image')) {
-                $section->image_path = null;
-            }
-
-            if ($image = $this->uploaded_image($request)) {
-                $section->image_path = $image;
+            if ($request->hasFile('image')) {
+                $section->storeImage($request->file('image'));
+            } elseif ($request->boolean('remove_image')) {
+                $section->deleteImage();
             }
 
             $section->save();
@@ -76,10 +87,7 @@ class SectionController extends MainController
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'Section was successfully updated.');
 
-            return redirect()->route('backoffice.cms.pages.edit', [
-                'page' => $page->slug,
-                'section' => $section->id,
-            ]);
+            return redirect()->route('backoffice.cms.sections.edit', $section->id);
         } catch (Throwable $exception) {
             DB::rollBack();
             report($exception);
@@ -98,9 +106,12 @@ class SectionController extends MainController
         DB::beginTransaction();
 
         try {
+            $image = $section->image_path;
             $section->delete();
 
             DB::commit();
+
+            $section->deleteImageFile($image);
 
             session()->flash('notification-status', 'success');
             session()->flash('notification-msg', 'Section was removed.');
@@ -115,22 +126,16 @@ class SectionController extends MainController
         return redirect()->route('backoffice.cms.pages.edit', $page->slug);
     }
 
-    public function reorder(PageRequest $request, string $page)
+    public function reorder(CmsSectionRequest $request, string $page)
     {
         $page = $this->find_page($page);
 
-        $data = $request->validate([
-            'positions' => 'required|array',
-            'positions.*' => [
-                'integer',
-                Rule::exists('page_sections', 'id')->where('page_id', $page->id),
-            ],
-        ]);
+        $positions = $request->validated('positions');
 
         DB::beginTransaction();
 
         try {
-            foreach ($data['positions'] as $position => $id) {
+            foreach ($positions as $position => $id) {
                 $page->sections()->whereKey($id)->update(['position' => $position]);
             }
 
@@ -196,20 +201,5 @@ class SectionController extends MainController
             ->filter()
             ->values()
             ->all();
-    }
-
-    private function uploaded_image(CmsSectionRequest $request): ?string
-    {
-        if (! $request->hasFile('image')) {
-            return null;
-        }
-
-        $image = ImageUploader::upload($request->file('image'), 'uploads/sections');
-
-        if (! isset($image['directory'], $image['filename'])) {
-            return null;
-        }
-
-        return rtrim($image['directory'], '/').'/'.$image['filename'];
     }
 }

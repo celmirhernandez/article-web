@@ -96,6 +96,15 @@ trait ResponseGenerator
         ];
     }
 
+    public function avatar_response($url){
+        $url = $url ?? "";
+
+        return [
+            'thumbnail' => $url,
+            'original' => $url,
+        ];
+    }
+
     public function response_pagination($paginated_model){
         $response['count'] = $paginated_model->count();
         $response['total_result'] = $paginated_model->total();

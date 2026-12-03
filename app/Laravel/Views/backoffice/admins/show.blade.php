@@ -57,7 +57,7 @@
                 <h2 class="cms-panel__title" id="administrator-details-title">Account details</h2>
                 <p class="cms-panel__lead">Update the name, email address, or password for this administrator.</p>
 
-                <form method="POST" action="{{ route('backoffice.admins.update', $admin->id) }}">
+                <form method="POST" action="{{ route('backoffice.admins.update', $admin->id) }}" enctype="multipart/form-data">
                     @csrf
                     @method('PATCH')
 
@@ -80,6 +80,22 @@
                             @error('email')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                        </div>
+
+                        <div class="cms-field">
+                            <label for="administratorAvatar">Profile photo</label>
+                            @if ($admin->avatar_url)
+                                <div class="mb-2">
+                                    <img src="{{ $admin->avatar_url }}" alt="{{ $admin->name ?: $admin->email }}"
+                                        style="width:3rem;height:3rem;object-fit:cover;border-radius:50%;">
+                                </div>
+                            @endif
+                            <input type="file" class="form-control @error('avatar') is-invalid @enderror"
+                                id="administratorAvatar" name="avatar" accept="image/*">
+                            @error('avatar')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <p class="cms-hint">JPG, PNG, WebP or GIF. Leave blank to keep the current photo.</p>
                         </div>
 
                         <div class="cms-field">
@@ -138,5 +154,5 @@
 @endsection
 
 @section('portal-styles')
-    @include('backoffice.cms._styles')
+    @include('backoffice._components.cms-styles')
 @endsection

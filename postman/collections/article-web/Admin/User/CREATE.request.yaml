@@ -11,21 +11,34 @@ body:
   content:
     - type: text
       key: name
-      value: ""
+      value: "Test User"
       description: ""
       disabled: false
     - type: text
       key: email
-      value: ""
+      value: "newuser@example.com"
       description: ""
       disabled: false
     - type: text
       key: password
-      value: ""
+      value: "password123"
       description: ""
       disabled: false
     - type: text
       key: password_confirmation
-      value: ""
+      value: "password123"
       description: ""
       disabled: false
+    - type: file
+      key: avatar
+      src: "postman/files/sample.png"
+      description: ""
+      disabled: false
+scripts:
+  - type: afterResponse
+    code: |-
+      const jsonData = pm.response.json();
+      if (jsonData.data) {
+        pm.environment.set('user_id', jsonData.data.user_id);
+      }
+    language: text/javascript

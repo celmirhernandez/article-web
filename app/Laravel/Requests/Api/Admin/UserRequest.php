@@ -33,6 +33,7 @@ class UserRequest extends ApiRequestManager
             'password' => $id === null
                 ? 'required|string|min:8|confirmed'
                 : 'nullable|string|min:8|confirmed',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif',
         ];
     }
 
@@ -44,6 +45,8 @@ class UserRequest extends ApiRequestManager
             'email.unique' => 'Email address is already in use.',
             'password.min' => 'Password must be at least 8 characters.',
             'password.confirmed' => 'Password confirmation does not match.',
+            'avatar.image' => 'Please upload an image file.',
+            'avatar.mimes' => 'The photo must be a JPG, PNG, WebP or GIF image.',
         ];
     }
 }

@@ -1,6 +1,12 @@
 $kind: http-request
 method: POST
 url: "{{dev_url}}/auth/refresh-token"
+scripts:
+  - type: afterResponse
+    code: "const jsonData = pm.response.json();\r
+
+      pm.environment.set('user_token', jsonData.token);"
+    language: text/javascript
 order: 3000
 auth:
   type: bearer

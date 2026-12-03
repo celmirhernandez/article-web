@@ -1,0 +1,64 @@
+$kind: http-request
+method: POST
+url: "{{dev_url}}/articles/create"
+order: 3000
+auth:
+  type: bearer
+  credentials:
+    token: "{{user_token}}"
+body:
+  type: formdata
+  content:
+    - type: text
+      key: name
+      value: "Test Article"
+      description: ""
+      disabled: false
+    - type: text
+      key: description
+      value: "A test article created from Postman."
+      description: ""
+      disabled: false
+    - type: text
+      key: content
+      value: "This is the body of the test article."
+      description: ""
+      disabled: false
+    - type: text
+      key: excerpt
+      value: "A short summary of the test article."
+      description: ""
+      disabled: false
+    - type: text
+      key: seo_title
+      value: "Test Article SEO Title"
+      description: ""
+      disabled: false
+    - type: text
+      key: seo_description
+      value: "SEO description for the test article."
+      description: ""
+      disabled: false
+    - type: file
+      key: image
+      src: "postman/files/sample.png"
+      description: ""
+      disabled: false
+scripts:
+  - type: afterResponse
+    code: |-
+      const jsonData = pm.response.json();
+
+      pm.test('Article created with content fields', () => {
+        pm.response.to.have.status(201);
+        pm.expect(jsonData.status_code).to.eql('ARTICLE_CREATED');
+        pm.expect(jsonData.data.content).to.eql('This is the body of the test article.');
+        pm.expect(jsonData.data.excerpt).to.eql('A short summary of the test article.');
+        pm.expect(jsonData.data.seo_title).to.eql('Test Article SEO Title');
+        pm.expect(jsonData.data.seo_description).to.eql('SEO description for the test article.');
+      });
+
+      if (jsonData.data) {
+        pm.environment.set('article_id', jsonData.data.id);
+      }
+    language: text/javascript

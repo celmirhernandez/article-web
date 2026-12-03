@@ -1,0 +1,20 @@
+$kind: http-request
+method: DELETE
+url: "{{dev_url}}/admin/articles/{{article_id}}"
+order: 5000
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const jsonData = pm.response.json();
+
+      pm.test('Article archived', () => {
+        pm.response.to.have.status(200);
+        pm.expect(jsonData.status).to.eql(true);
+        pm.expect(jsonData.status_code).to.eql('ARTICLE_ARCHIVED');
+        pm.expect(jsonData.data.id).to.be.a('number');
+      });
+    language: text/javascript

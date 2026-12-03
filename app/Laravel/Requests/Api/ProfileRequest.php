@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Laravel\Requests\Api;
+
+use App\Laravel\Requests\ApiRequestManager;
+use Illuminate\Validation\Rule;
+
+class ProfileRequest extends ApiRequestManager
+{
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('name')) {
+            $this->merge(['name' => trim((string) $this->input('name'))]);
+        }
+
+        if ($this->filled('email')) {
+            $this->merge(['email' => strtolower(trim((string) $this->input('email')))]);
+        }
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($this->user('api')?->getKey()),
+            ],
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Name is required.',
+            'email.required' => 'Email address is required.',
+            'email.email' => 'Please provide a valid email address.',
+            'email.unique' => 'This email address is already registered.',
+            'avatar.image' => 'Please upload an image file.',
+            'avatar.mimes' => 'The photo must be a JPG, PNG, WebP or GIF image.',
+            'avatar.max' => 'The photo must be 2 MB or smaller.',
+        ];
+    }
+}

@@ -1,0 +1,25 @@
+$kind: http-request
+method: POST
+url: "{{dev_url}}/profile/info"
+order: 1000
+auth:
+  type: bearer
+  credentials:
+    token: "{{user_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Profile returns 200', () => {
+        pm.response.to.have.status(200);
+      });
+
+      const jsonData = pm.response.json();
+
+      pm.test('Profile payload is valid', () => {
+        pm.expect(jsonData.status).to.eql(true);
+        pm.expect(jsonData.status_code).to.eql('PROFILE_DETAIL');
+        pm.expect(jsonData.data.user_id).to.be.a('number');
+        pm.expect(jsonData.data.name).to.be.a('string');
+        pm.expect(jsonData.data.email).to.be.a('string');
+      });
+    language: text/javascript

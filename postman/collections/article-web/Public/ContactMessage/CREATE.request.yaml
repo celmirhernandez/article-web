@@ -1,0 +1,33 @@
+$kind: http-request
+method: POST
+url: "{{dev_url}}/contact-messages"
+order: 1000
+body:
+  type: formdata
+  content:
+    - type: text
+      key: name
+      value: Postman Visitor
+      description: ""
+      disabled: false
+    - type: text
+      key: email
+      value: postman.visitor@example.com
+      description: ""
+      disabled: false
+    - type: text
+      key: phone
+      value: "09171234567"
+      description: ""
+      disabled: false
+    - type: text
+      key: message
+      value: A contact message created from Postman.
+      description: ""
+      disabled: false
+scripts:
+  - type: afterResponse
+    code: |
+      const jsonData = pm.response.json();
+      pm.environment.set('contact_message_id', jsonData.data.id);
+    language: text/javascript

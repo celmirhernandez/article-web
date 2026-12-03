@@ -1,0 +1,30 @@
+$kind: http-request
+method: GET
+url: "{{dev_url}}/admin/contact-messages"
+order: 1000
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const jsonData = pm.response.json();
+
+      pm.test('Contact message list returns 200', () => {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test('Contact message list payload is valid', () => {
+        pm.expect(jsonData.status).to.eql(true);
+        pm.expect(jsonData.status_code).to.eql('CONTACT_MESSAGE_LIST');
+        pm.expect(jsonData.data).to.be.an('array');
+        pm.expect(jsonData.total_result).to.be.a('number');
+        pm.expect(jsonData.current_page).to.be.a('number');
+        pm.expect(jsonData.per_page).to.be.a('number');
+      });
+
+      if (Array.isArray(jsonData.data) && jsonData.data.length > 0) {
+        pm.environment.set('contact_message_id', jsonData.data[0].id);
+      }
+    language: text/javascript

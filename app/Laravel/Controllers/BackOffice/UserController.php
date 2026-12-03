@@ -46,10 +46,14 @@ class UserController extends MainController
         DB::beginTransaction();
         try {
             $user = new User;
-            $user->name = $request->safe()->input('name');
-            $user->email = $request->safe()->input('email');
-            $user->password = $request->safe()->input('password');
+            $user->name = $request->input('name');
+            $user->email = $request->input('email');
+            $user->password = $request->input('password');
             $user->save();
+
+            if ($request->hasFile('avatar')) {
+                $user->storeAvatar($request->file('avatar'));
+            }
 
             DB::commit();
 
@@ -75,14 +79,18 @@ class UserController extends MainController
         DB::beginTransaction();
 
         try {
-            $user->name = $request->safe()->input('name');
-            $user->email = $request->safe()->input('email');
+            $user->name = $request->input('name');
+            $user->email = $request->input('email');
 
             if ($request->filled('password')) {
-                $user->password = $request->safe()->input('password');
+                $user->password = $request->input('password');
             }
 
             $user->save();
+
+            if ($request->hasFile('avatar')) {
+                $user->storeAvatar($request->file('avatar'));
+            }
 
             DB::commit();
 

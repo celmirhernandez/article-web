@@ -115,5 +115,5 @@
 @endsection
 
 @section('portal-styles')
-    @include('backoffice.cms._styles')
+    @include('backoffice._components.cms-styles')
 @endsection

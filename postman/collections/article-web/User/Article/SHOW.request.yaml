@@ -1,0 +1,16 @@
+$kind: http-request
+method: POST
+url: "{{dev_url}}/articles/info"
+order: 2000
+auth:
+  type: bearer
+  credentials:
+    token: "{{user_token}}"
+body:
+  type: formdata
+  content:
+    - type: text
+      key: article_id
+      value: "{{article_id}}"
+      description: ""
+      disabled: false

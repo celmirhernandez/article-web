@@ -1,0 +1,26 @@
+$kind: http-request
+method: GET
+url: "{{dev_url}}/admin/articles/{{article_id}}"
+order: 3000
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const jsonData = pm.response.json();
+
+      pm.test('Article detail returns 200', () => {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test('Article detail payload is valid', () => {
+        pm.expect(jsonData.status).to.eql(true);
+        pm.expect(jsonData.status_code).to.eql('ARTICLE_DETAIL');
+        pm.expect(jsonData.data.id).to.be.a('number');
+        pm.expect(jsonData.data.user_id).to.be.a('number');
+        pm.expect(jsonData.data.name).to.be.a('string');
+        pm.expect(jsonData.data.author).to.be.a('string');
+      });
+    language: text/javascript

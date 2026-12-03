@@ -2,11 +2,7 @@ name: article-web
 values:
   - key: dev_url
     value: '[Input needed]'
-  - key: user_id
-    value: '[Input needed]'
-  - key: admin_id
-    value: '[Input needed]'
   - key: admin_token
     value: ''
-  - key: user_token
+  - key: contact_message_id
     value: ''

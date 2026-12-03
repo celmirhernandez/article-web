@@ -7,7 +7,8 @@ use App\Laravel\Models\Admin;
 use App\Laravel\Requests\Api\Admin\AdminRequest;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Traits\ResponseGenerator;
-use App\Laravel\Transformers\{AdminTransformer, TransformerManager};
+use App\Laravel\Transformers\AdminTransformer;
+use App\Laravel\Transformers\TransformerManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -15,7 +16,15 @@ class AdminController extends Controller
 {
     use ResponseGenerator;
 
-    protected $data, $guard, $response, $response_code, $transformer;
+    protected $data;
+
+    protected $guard;
+
+    protected $response;
+
+    protected $response_code;
+
+    protected $transformer;
 
     public function __construct()
     {
@@ -81,6 +90,10 @@ class AdminController extends Controller
             $admin->password = $request->input('password');
             $admin->save();
 
+            if ($request->hasFile('avatar')) {
+                $admin->storeAvatar($request->file('avatar'));
+            }
+
             DB::commit();
 
             $this->response['status'] = true;
@@ -120,6 +133,10 @@ class AdminController extends Controller
             }
 
             $admin->save();
+
+            if ($request->hasFile('avatar')) {
+                $admin->storeAvatar($request->file('avatar'));
+            }
 
             DB::commit();
 

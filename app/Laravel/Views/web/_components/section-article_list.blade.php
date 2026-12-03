@@ -3,13 +3,19 @@
     $variants = \App\Laravel\Models\PageSection::variants('article_list');
     $variant = array_key_exists($content['variant'] ?? '', $variants) ? $content['variant'] : 'grid';
     $limit = max(1, min(12, (int) ($content['limit'] ?? 6)));
-    $articles = \App\Laravel\Models\Article::query()
+    $sort = $content['sort'] ?? 'newest';
+    $query = \App\Laravel\Models\Article::query()
+        ->with('user')
         ->whereNotNull('name')
-        ->whereRaw("TRIM(name) <> ''")
-        ->latest()
-        ->limit($limit)
-        ->get()
-        ->map(fn ($article) => $article->to_public_array());
+        ->whereRaw("TRIM(name) <> ''");
+
+    $query = match ($sort) {
+        'oldest' => $query->oldest(),
+        'most_viewed' => $query->orderByDesc('views_count')->latest(),
+        default => $query->latest(),
+    };
+
+    $articles = $query->limit($limit)->get()->map(fn ($article) => $article->to_public_array());
 @endphp
 <section class="site-article-list">
     <div class="site-container">

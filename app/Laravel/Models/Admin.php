@@ -7,8 +7,12 @@ namespace App\Laravel\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
+use RuntimeException;
+use Throwable;
 
 class Admin extends Authenticatable implements JWTSubject
 {
@@ -25,6 +29,7 @@ class Admin extends Authenticatable implements JWTSubject
         'name',
         'email',
         'password',
+        'avatar',
     ];
 
     /**
@@ -36,6 +41,44 @@ class Admin extends Authenticatable implements JWTSubject
         'password',
         'remember_token',
     ];
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        return Storage::disk('local')->temporaryUrl($this->avatar, now()->addDays(7));
+    }
+
+    /**
+     * Store an avatar for the model, replacing any existing one.
+     */
+    public function storeAvatar(UploadedFile $file): void
+    {
+        $disk = Storage::disk('local');
+        $file_name = create_filename(strtolower($file->extension() ?: 'jpg'));
+        $path = "avatars/{$file_name}";
+
+        if (! $disk->putFileAs('avatars', $file, $file_name)) {
+            throw new RuntimeException('Unable to store the avatar.');
+        }
+
+        $previous = $this->avatar;
+        $this->avatar = $path;
+
+        try {
+            $this->save();
+        } catch (Throwable $exception) {
+            $disk->delete($path);
+
+            throw $exception;
+        }
+
+        if ($previous && $previous !== $path) {
+            $disk->delete($previous);
+        }
+    }
 
     public function getJWTIdentifier()
     {
@@ -51,7 +94,6 @@ class Admin extends Authenticatable implements JWTSubject
     {
         return [
             'iss' => env('JWT_ISSUER'),
-            'guard' => 'admin',
         ];
     }
 

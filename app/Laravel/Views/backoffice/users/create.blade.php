@@ -22,7 +22,7 @@
             <h2 class="cms-panel__title" id="user-details-title">Account details</h2>
             <p class="cms-panel__lead">The email address must be unique across all reader accounts.</p>
 
-            <form method="POST" action="{{ route('backoffice.users.store') }}">
+            <form method="POST" action="{{ route('backoffice.users.store') }}" enctype="multipart/form-data">
                 @csrf
 
                 <div class="cms-form-grid">
@@ -42,6 +42,16 @@
                         @error('email')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                    </div>
+
+                    <div class="cms-field">
+                        <label for="userAvatar">Profile photo</label>
+                        <input type="file" class="form-control @error('avatar') is-invalid @enderror" id="userAvatar"
+                            name="avatar" accept="image/*">
+                        @error('avatar')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <p class="cms-hint">JPG, PNG, WebP or GIF.</p>
                     </div>
 
                     <div class="cms-field">
@@ -75,5 +85,5 @@
 @endsection
 
 @section('portal-styles')
-    @include('backoffice.cms._styles')
+    @include('backoffice._components.cms-styles')
 @endsection

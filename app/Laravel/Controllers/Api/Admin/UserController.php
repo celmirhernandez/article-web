@@ -7,7 +7,8 @@ use App\Laravel\Models\User;
 use App\Laravel\Requests\Api\Admin\UserRequest;
 use App\Laravel\Requests\PageRequest;
 use App\Laravel\Traits\ResponseGenerator;
-use App\Laravel\Transformers\{TransformerManager, UserTransformer};
+use App\Laravel\Transformers\TransformerManager;
+use App\Laravel\Transformers\UserTransformer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -15,7 +16,15 @@ class UserController extends Controller
 {
     use ResponseGenerator;
 
-    protected $data, $guard, $response, $response_code, $transformer;
+    protected $data;
+
+    protected $guard;
+
+    protected $response;
+
+    protected $response_code;
+
+    protected $transformer;
 
     public function __construct()
     {
@@ -81,6 +90,10 @@ class UserController extends Controller
                 'password' => $request->input('password'),
             ]);
 
+            if ($request->hasFile('avatar')) {
+                $user->storeAvatar($request->file('avatar'));
+            }
+
             DB::commit();
 
             $this->response['status'] = true;
@@ -120,6 +133,10 @@ class UserController extends Controller
             }
 
             $user->save();
+
+            if ($request->hasFile('avatar')) {
+                $user->storeAvatar($request->file('avatar'));
+            }
 
             DB::commit();
 

@@ -4,7 +4,11 @@ namespace App\Laravel\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
+use RuntimeException;
+use Throwable;
 
 class PageSection extends Model
 {
@@ -17,6 +21,7 @@ class PageSection extends Model
                 'centered' => 'Centered',
                 'editorial' => 'Editorial',
                 'compact' => 'Compact',
+                'featured' => 'Featured',
             ],
             'supports_image' => true,
         ],
@@ -115,7 +120,7 @@ class PageSection extends Model
     {
         self::definition($type);
 
-        return "backoffice.cms.section-{$type}-form";
+        return "backoffice._components.cms-section-{$type}-form";
     }
 
     public static function default_content(string $type): array
@@ -128,6 +133,7 @@ class PageSection extends Model
                 'subheadline' => 'Add a short supporting line here.',
                 'meta' => '',
                 'actions' => [],
+                'article_id' => null,
             ],
             'rich_text' => [
                 'variant' => 'standard',
@@ -140,6 +146,7 @@ class PageSection extends Model
                 'eyebrow' => 'Latest',
                 'heading' => 'Fresh from the desk',
                 'limit' => 6,
+                'sort' => 'newest',
             ],
             default => [],
         };
@@ -148,5 +155,67 @@ class PageSection extends Model
     public function field(string $key, $default = null)
     {
         return data_get($this->content, $key, $default);
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        if (! $this->image_path) {
+            return null;
+        }
+
+        if (str_starts_with($this->image_path, 'http://') || str_starts_with($this->image_path, 'https://')) {
+            return $this->image_path;
+        }
+
+        return Storage::disk('local')->temporaryUrl($this->image_path, now()->addDays(7));
+    }
+
+    /**
+     * Store an image for the section, replacing any existing one.
+     */
+    public function storeImage(UploadedFile $file): void
+    {
+        $disk = Storage::disk('local');
+        $file_name = create_filename(strtolower($file->extension() ?: 'jpg'));
+        $path = "section-images/{$file_name}";
+
+        if (! $disk->putFileAs('section-images', $file, $file_name)) {
+            throw new RuntimeException('Unable to store the section image.');
+        }
+
+        $previous = $this->image_path;
+        $this->image_path = $path;
+
+        try {
+            $this->save();
+        } catch (Throwable $exception) {
+            $disk->delete($path);
+
+            throw $exception;
+        }
+
+        $this->deleteImageFile($previous, $path);
+    }
+
+    public function deleteImage(): void
+    {
+        $previous = $this->image_path;
+        $this->image_path = null;
+        $this->save();
+
+        $this->deleteImageFile($previous);
+    }
+
+    public function deleteImageFile(?string $path, ?string $keep = null): void
+    {
+        if (! $path || $path === $keep) {
+            return;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return;
+        }
+
+        Storage::disk('local')->delete($path);
     }
 }

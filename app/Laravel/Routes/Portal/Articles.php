@@ -1,0 +1,11 @@
+<?php
+
+Route::group(['as' => 'articles.', 'prefix' => 'articles'], function () {
+    Route::get('/', ['as' => 'index', 'uses' => 'ArticleController@index']);
+    Route::get('create', ['as' => 'create', 'uses' => 'ArticleController@create']);
+    Route::post('/', ['as' => 'store', 'uses' => 'ArticleController@store']);
+    Route::get('{id}', ['as' => 'show', 'uses' => 'ArticleController@show'])->whereNumber('id');
+    Route::get('{id}/edit', ['as' => 'edit', 'uses' => 'ArticleController@edit'])->whereNumber('id');
+    Route::put('{id}', ['as' => 'update', 'uses' => 'ArticleController@update'])->whereNumber('id');
+    Route::delete('{id}', ['as' => 'destroy', 'uses' => 'ArticleController@destroy'])->whereNumber('id');
+});

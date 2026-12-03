@@ -16,7 +16,7 @@
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <button class="portal-profile__edit" type="button" data-bs-toggle="collapse" data-bs-target="#profileEditForm"
-                    aria-expanded="{{ $errors->hasAny(['name', 'email']) ? 'true' : 'false' }}"
+                    aria-expanded="{{ $errors->hasAny(['name', 'email', 'avatar']) ? 'true' : 'false' }}"
                     aria-controls="profileEditForm">
                     <i class="bi bi-pencil" aria-hidden="true"></i>
                     Edit profile
@@ -31,7 +31,12 @@
 
         <section class="portal-panel portal-profile__details" aria-labelledby="profile-details-title">
             <div class="portal-profile__identity">
-                <span class="portal-profile__avatar" aria-hidden="true">{{ $initials }}</span>
+                @if ($user->avatar_url)
+                    <img class="portal-profile__avatar portal-profile__avatar--image" src="{{ $user->avatar_url }}"
+                        alt="{{ $displayName }}">
+                @else
+                    <span class="portal-profile__avatar" aria-hidden="true">{{ $initials }}</span>
+                @endif
                 <div class="overflow-hidden">
                     <h2 class="portal-profile__name" id="profile-details-title">{{ $displayName }}</h2>
                     <p class="portal-profile__email">{{ $user->email }}</p>
@@ -62,13 +67,13 @@
             </dl>
         </section>
 
-        <div class="collapse portal-profile__edit-collapse {{ $errors->hasAny(['name', 'email']) ? 'show' : '' }}"
+        <div class="collapse portal-profile__edit-collapse {{ $errors->hasAny(['name', 'email', 'avatar']) ? 'show' : '' }}"
             id="profileEditForm">
             <section class="portal-panel" aria-labelledby="profile-edit-title">
                 <h2 class="portal-panel__title" id="profile-edit-title">Edit profile</h2>
                 <p class="portal-panel__lead">Update your account details below.</p>
 
-                <form method="POST" action="">
+                <form method="POST" action="" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
 
@@ -91,6 +96,16 @@
                             @error('email')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                        </div>
+
+                        <div class="col-12">
+                            <label class="portal-label" for="profile-avatar">Profile photo</label>
+                            <input type="file" class="form-control @error('avatar') is-invalid @enderror"
+                                id="profile-avatar" name="avatar" accept="image/*">
+                            @error('avatar')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <p class="portal-profile__hint">JPG, PNG, WebP or GIF, up to 2 MB.</p>
                         </div>
 
                     </div>
@@ -281,6 +296,16 @@
             font-weight: 700;
             letter-spacing: 0.05em;
             flex-shrink: 0;
+        }
+
+        .portal-profile__avatar--image {
+            object-fit: cover;
+        }
+
+        .portal-profile__hint {
+            margin: 0.5rem 0 0;
+            color: var(--portal-muted);
+            font-size: 0.78rem;
         }
 
         .portal-profile__name {

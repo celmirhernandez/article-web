@@ -9,12 +9,21 @@
     @endif
 
     <div class="site-article-card__body">
-        @if (!empty($article['date']))
+        @if (!empty($article['author']) || !empty($article['date']))
             <p class="site-article-card__meta">
-                @if (!empty($article['date_time']))
-                    <time datetime="{{ $article['date_time'] }}">{{ $article['date'] }}</time>
-                @else
-                    {{ $article['date'] }}
+                @if (!empty($article['author']))
+                    <span>By {{ $article['author'] }}</span>
+                    @if (!empty($article['date']))
+                        <span aria-hidden="true">&middot;</span>
+                    @endif
+                @endif
+
+                @if (!empty($article['date']))
+                    @if (!empty($article['date_time']))
+                        <time datetime="{{ $article['date_time'] }}">{{ $article['date'] }}</time>
+                    @else
+                        {{ $article['date'] }}
+                    @endif
                 @endif
             </p>
         @endif

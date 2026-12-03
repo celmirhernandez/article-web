@@ -1,0 +1,65 @@
+$kind: http-request
+method: POST
+url: "{{dev_url}}/articles/edit"
+order: 4000
+auth:
+  type: bearer
+  credentials:
+    token: "{{user_token}}"
+body:
+  type: formdata
+  content:
+    - type: text
+      key: article_id
+      value: "{{article_id}}"
+      description: ""
+      disabled: false
+    - type: text
+      key: name
+      value: "Updated Test Article"
+      description: ""
+      disabled: false
+    - type: text
+      key: description
+      value: "An updated test article from Postman."
+      description: ""
+      disabled: false
+    - type: text
+      key: content
+      value: "This is the updated body of the test article."
+      description: ""
+      disabled: false
+    - type: text
+      key: excerpt
+      value: "An updated summary of the test article."
+      description: ""
+      disabled: false
+    - type: text
+      key: seo_title
+      value: "Updated Test Article SEO Title"
+      description: ""
+      disabled: false
+    - type: text
+      key: seo_description
+      value: "Updated SEO description for the test article."
+      description: ""
+      disabled: false
+    - type: file
+      key: image
+      src: "postman/files/sample.png"
+      description: ""
+      disabled: false
+scripts:
+  - type: afterResponse
+    code: |-
+      const jsonData = pm.response.json();
+
+      pm.test('Article updated with content fields', () => {
+        pm.response.to.have.status(200);
+        pm.expect(jsonData.status_code).to.eql('ARTICLE_UPDATED');
+        pm.expect(jsonData.data.content).to.eql('This is the updated body of the test article.');
+        pm.expect(jsonData.data.excerpt).to.eql('An updated summary of the test article.');
+        pm.expect(jsonData.data.seo_title).to.eql('Updated Test Article SEO Title');
+        pm.expect(jsonData.data.seo_description).to.eql('Updated SEO description for the test article.');
+      });
+    language: text/javascript

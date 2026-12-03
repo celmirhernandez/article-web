@@ -1,0 +1,28 @@
+$kind: http-request
+method: GET
+url: "{{dev_url}}/admin/contact-messages/{{contact_message_id}}"
+order: 3000
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const jsonData = pm.response.json();
+
+      pm.test('Contact message detail returns 200', () => {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test('Contact message detail payload is valid', () => {
+        pm.expect(jsonData.status).to.eql(true);
+        pm.expect(jsonData.status_code).to.eql('CONTACT_MESSAGE_DETAIL');
+        pm.expect(jsonData.data.id).to.be.a('number');
+        pm.expect(jsonData.data.name).to.be.a('string');
+        pm.expect(jsonData.data.email).to.be.a('string');
+        pm.expect(jsonData.data.message).to.be.a('string');
+        pm.expect(jsonData.data.is_read).to.be.a('boolean');
+        pm.expect(jsonData.data.date_created).to.be.an('object');
+      });
+    language: text/javascript

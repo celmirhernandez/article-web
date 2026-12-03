@@ -25,7 +25,11 @@ class ProfileController extends MainController
         DB::beginTransaction();
 
         try {
-            $user->update($request->safe()->only(['name', 'email']));
+            $user->update($request->only(['name', 'email']));
+
+            if ($request->hasFile('avatar')) {
+                $user->storeAvatar($request->file('avatar'));
+            }
 
             DB::commit();
 
@@ -51,7 +55,7 @@ class ProfileController extends MainController
         DB::beginTransaction();
 
         try {
-            $user->password = $request->safe()->input('password');
+            $user->password = $request->input('password');
             $user->save();
 
             DB::commit();

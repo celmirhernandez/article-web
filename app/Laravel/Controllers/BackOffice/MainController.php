@@ -14,6 +14,6 @@ class MainController extends Controller
 
     public function index(PageRequest $request)
     {
-        return view('backoffice.index', $this->data);
+        return view('backoffice.dashboard', $this->data);
     }
 }

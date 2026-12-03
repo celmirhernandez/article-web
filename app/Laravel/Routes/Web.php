@@ -11,6 +11,7 @@ Route::group(['as' => 'web.',
     Route::get('/', ['as' => 'home', 'uses' => 'MainController@index']);
     Route::get('about', ['as' => 'about', 'uses' => 'MainController@about']);
     Route::get('contact', ['as' => 'contact', 'uses' => 'MainController@contact']);
+    Route::post('contact', ['as' => 'contact.submit', 'uses' => 'MainController@submitContact']);
     Route::get('articles', ['as' => 'articles', 'uses' => 'MainController@articles']);
     Route::get('articles/{article}', ['as' => 'article', 'uses' => 'MainController@article']);
     Route::redirect('article', '/articles', 301)->name('article.legacy');
